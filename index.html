@@ -145,57 +145,57 @@
           <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Verilen / Ödenen (TL)</label>
           <input type="number" step="any" min="0" id="new-item-paid" required value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeAddExpenseModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">İptal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">Gideri Ekle</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Quick Payment Modal -->
-  <div id="payment-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+  <!-- Add/Edit Credit Card Modal -->
+  <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5">
-          <div class="p-2 rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
-            <i data-lucide="banknote" class="w-5 h-5"></i>
+          <div class="p-2 rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
+            <i data-lucide="credit-card" class="w-5 h-5"></i>
           </div>
-          <div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">Hızlı Ödeme Yap</h3>
-            <p id="pm-subtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[240px]">Borç ödemesi kaydet</p>
-          </div>
+          <h3 id="card-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Kredi Kartı Düzenle</h3>
         </div>
-        <button onclick="closePaymentModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+        <button onclick="closeCardModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <form id="payment-modal-form" class="space-y-4">
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Güncel Kalan Borç</span>
-          <span id="pm-remaining-badge" class="text-sm font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">0 TL</span>
-        </div>
+      <form id="card-modal-form" class="space-y-4">
+        <input type="hidden" id="cm-id" />
         <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Ödeme Tutarı (TL)</label>
-            <button type="button" onclick="fillFullPaymentModal()" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Tamamını Öde</button>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Kart Adı</label>
+          <input type="text" id="cm-name" required placeholder="Örn: Ziraat Bankası KK" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Toplam Limit (TL)</label>
+            <input type="number" step="any" min="0" id="cm-limit" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
-          <input type="number" step="any" min="0.01" id="pm-amount" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Asgari Oran</label>
+            <select id="cm-min-rate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="0.40">%40 (BDDK)</option>
+              <option value="0.20">%20 (Alt Limit)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Hesap Kesim Günü</label>
+            <input type="number" min="1" max="31" id="cm-cutoff" required value="15" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Son Ödeme Günü</label>
+            <input type="number" min="1" max="31" id="cm-due" required value="25" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Ödeme Tarihi</label>
-          <input type="date" id="pm-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Açıklama / Not (Opsiyonel)</label>
-          <input type="text" id="pm-note" placeholder="Örn: EFT ile ödendi, dekont no..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Manuel Ekstre Borcu (TL - Opsiyonel)</label>
+          <input type="number" step="any" min="0" id="cm-override" placeholder="Boş bırakılırsa taksit tablosundan alınır" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Boş bırakırsanız ilgili sütundaki toplam kalan borç otomatik hesaplanır.</p>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closePaymentModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Vazgeç</button>
-          <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-            Ödemeyi Kaydet
-          </button>
+          <button type="button" onclick="closeCardModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Vazgeç</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition">Kaydet</button>
         </div>
       </form>
     </div>
@@ -254,6 +254,10 @@
         <button onclick="switchTab('analysis')" id="tab-btn-analysis" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
           Analiz & Simülatör
+        </button>
+        <button onclick="switchTab('cards')" id="tab-btn-cards" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-sky-700 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/40">
+          <i data-lucide="credit-card" class="w-4 h-4"></i>
+          Kart Limitleri
         </button>
       </nav>
     </div>
@@ -378,438 +382,87 @@
       </div>
     </section>
 
-    <!-- ==================== TAB: ÖDEME YAP ==================== -->
-    <section id="tab-payment" class="tab-panel hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Payment Form Card -->
-        <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
-          <div class="flex items-center gap-3 mb-5">
-            <div class="p-2.5 rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
-              <i data-lucide="wallet-cards" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Ödeme Ekranı</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Ödeme girdikçe borçlar ve grafikler anında düşer.</p>
-            </div>
+    <!-- ==================== TAB 5: KART LİMİTLERİ & EKSTRE DOLULUK ==================== -->
+    <section id="tab-cards" class="tab-panel hidden space-y-6">
+      <!-- Header & Action -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
+            <i data-lucide="credit-card" class="w-5 h-5"></i>
           </div>
-
-          <form id="payment-screen-form" class="space-y-4">
-            <!-- Category Selector -->
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1.5">Borç Kategorisi</label>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="setPaymentCategory('construction')" id="pcat-construction" class="pcat-btn px-2.5 py-2.5 rounded-xl text-xs font-semibold border transition bg-emerald-600 text-white border-emerald-600 shadow-sm">
-                  İnşaat
-                </button>
-                <button type="button" onclick="setPaymentCategory('family')" id="pcat-family" class="pcat-btn px-2.5 py-2.5 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700">
-                  Aile Borcu
-                </button>
-                <button type="button" onclick="setPaymentCategory('installments')" id="pcat-installments" class="pcat-btn px-2.5 py-2.5 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700">
-                  Kredi / Taksit
-                </button>
-              </div>
-            </div>
-
-            <!-- Item Dropdown -->
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Ödenecek Kalem (Sadece Kalan Borçlar)</label>
-              <select id="pay-item-select" onchange="onPaymentItemChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <!-- Populated by JS -->
-              </select>
-            </div>
-
-            <!-- Remaining Box -->
-            <div class="p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 flex items-center justify-between">
-              <span class="text-xs font-semibold text-amber-800 dark:text-amber-300">Seçili Kalem Kalan Borç</span>
-              <span id="pay-selected-remaining" class="text-base font-extrabold text-amber-700 dark:text-amber-400 tabular-nums">0 TL</span>
-            </div>
-
-            <!-- Amount -->
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Ödeme Tutarı (TL)</label>
-                <button type="button" onclick="fillFullPaymentScreen()" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition">Tamamını Öde</button>
-              </div>
-              <input type="number" step="any" min="0.01" id="pay-amount" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-
-            <!-- Date -->
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Ödeme Tarihi</label>
-              <input type="date" id="pay-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-
-            <!-- Note -->
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Açıklama / Not (Opsiyonel)</label>
-              <input type="text" id="pay-note" placeholder="Örn: Nakit ödendi, banka havalesi..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-
-            <button type="submit" id="pay-submit-btn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md hover:shadow-lg transition">
-              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-              Ödemeyi Kaydet
-            </button>
-          </form>
-        </div>
-
-        <!-- Payment History Card -->
-        <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden flex flex-col">
-          <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <i data-lucide="history" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
-                Ödeme Geçmişi
-              </h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Yanlış girilen ödemeyi silerseniz borç otomatik eski haline döner.</p>
-            </div>
-            <div class="text-right">
-              <div class="text-[11px] text-slate-500 dark:text-slate-400">Toplam Girilen Ödeme</div>
-              <div id="ph-total-sum" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">0 TL</div>
-            </div>
-          </div>
-          <div class="flex-1 overflow-x-auto custom-scrollbar max-h-[520px] overflow-y-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="bg-slate-50 dark:bg-slate-800/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 sticky top-0">
-                <tr>
-                  <th class="py-3 px-4">Tarih</th>
-                  <th class="py-3 px-4">Kategori / Kalem</th>
-                  <th class="py-3 px-4">Not</th>
-                  <th class="py-3 px-4 text-right">Tutar</th>
-                  <th class="py-3 px-4 text-center">İşlem</th>
-                </tr>
-              </thead>
-              <tbody id="payment-history-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70">
-                <!-- Populated by JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: İNŞAAT & AİLE BORÇLARI ==================== -->
-    <section id="tab-construction" class="tab-panel hidden space-y-6">
-      <!-- Sub-section A: İnşaat Maliyet Hesabı -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <i data-lucide="hammer" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
-              İnşaat Maliyet Hesabı
-            </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Verilen tutarları doğrudan tablo üzerinden düzenleyebilirsiniz.</p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <!-- Search -->
-            <div class="relative">
-              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input type="text" id="construction-search" oninput="renderConstructionTable()" placeholder="Kalem ara..." class="pl-9 pr-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 w-44 sm:w-52" />
-            </div>
-
-            <!-- Filters -->
-            <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
-              <button onclick="setConstructionFilter('all')" id="cf-all" class="cf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">Tümü</button>
-              <button onclick="setConstructionFilter('remaining')" id="cf-remaining" class="cf-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">Kalan Borçlar</button>
-              <button onclick="setConstructionFilter('paid')" id="cf-paid" class="cf-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">Ödenenler</button>
-            </div>
-
-            <!-- Add button -->
-            <button onclick="openAddExpenseModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              Yeni Gider
-            </button>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Kredi Kartı Limit & Ekstre Doluluk Takibi</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Taksit tablosuyla senkronize limit, doluluk oranı, kesim/son ödeme ve asgari ödeme takibi</p>
           </div>
         </div>
+        <button onclick="openAddCardModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Yeni Kart Ekle
+        </button>
+      </div>
 
-        <div class="overflow-x-auto custom-scrollbar">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
-              <tr>
-                <th class="py-3 px-4">#</th>
-                <th class="py-3 px-4 min-w-[180px]">Yapılan İş</th>
-                <th class="py-3 px-4 text-right">Adet/Saat</th>
-                <th class="py-3 px-4 text-right">Birim Tutar</th>
-                <th class="py-3 px-4 text-right">Toplam</th>
-                <th class="py-3 px-4 text-right min-w-[130px]">Verilen</th>
-                <th class="py-3 px-4 text-right">Kalan</th>
-                <th class="py-3 px-4 text-center">Durum</th>
-                <th class="py-3 px-4 text-center">İşlem</th>
-              </tr>
-            </thead>
-            <tbody id="construction-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70">
-              <!-- Populated by JS -->
-            </tbody>
-            <tfoot class="bg-slate-100/80 dark:bg-slate-800/90 font-bold text-slate-900 dark:text-white border-t-2 border-slate-200 dark:border-slate-700">
-              <tr>
-                <td colspan="4" class="py-3.5 px-4 text-right uppercase text-xs tracking-wider text-slate-600 dark:text-slate-300">Genel Toplam</td>
-                <td id="ct-foot-total" class="py-3.5 px-4 text-right tabular-nums">0 TL</td>
-                <td id="ct-foot-paid" class="py-3.5 px-4 text-right text-emerald-600 dark:text-emerald-400 tabular-nums">0 TL</td>
-                <td id="ct-foot-remaining" class="py-3.5 px-4 text-right text-amber-600 dark:text-amber-400 tabular-nums">0 TL</td>
-                <td colspan="2"></td>
-              </tr>
-            </tfoot>
-          </table>
+      <!-- Summary KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Toplam Kart Limiti</span>
+            <div class="p-2 rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div id="cc-kpi-limit" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-3 tabular-nums">0 TL</div>
+          <div id="cc-kpi-count" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">0 Aktif Kart</div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Toplam Kullanılan (Borç)</span>
+            <div class="p-2 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div id="cc-kpi-used" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-3 tabular-nums">0 TL</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Tahmini Asgari: <span id="cc-kpi-min-pay" class="font-semibold text-slate-700 dark:text-slate-300 tabular-nums">0 TL</span></div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kullanılabilir Limit</span>
+            <div class="p-2 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div id="cc-kpi-available" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-3 tabular-nums">0 TL</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Kalan toplam boş limit</div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ortalama Doluluk Oranı</span>
+            <div class="p-2 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
+              <i data-lucide="gauge" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div id="cc-kpi-util" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-3 tabular-nums">%0</div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 mt-3 overflow-hidden">
+            <div id="cc-kpi-util-bar" class="h-1.5 rounded-full transition-all duration-500 bg-emerald-500" style="width: 0%"></div>
+          </div>
         </div>
       </div>
 
-      <!-- Sub-section B: Aile Borçları -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <i data-lucide="users" class="w-5 h-5 text-purple-600 dark:text-purple-400"></i>
-              Aile Borçları
-            </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Kişilere olan borçların güncel durumu ve ödeme takibi</p>
-          </div>
-          <div class="text-right">
-            <div class="text-xs text-slate-500 dark:text-slate-400">Toplam Kalan</div>
-            <div id="family-header-remaining" class="text-lg font-extrabold text-purple-600 dark:text-purple-400 tabular-nums">0 TL</div>
-          </div>
-        </div>
-        <div class="overflow-x-auto custom-scrollbar">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
-              <tr>
-                <th class="py-3 px-4">Kişi</th>
-                <th class="py-3 px-4 text-right">Adet/Taksit</th>
-                <th class="py-3 px-4 text-right">Birim Tutar</th>
-                <th class="py-3 px-4 text-right">Toplam</th>
-                <th class="py-3 px-4 text-right min-w-[130px]">Verilen</th>
-                <th class="py-3 px-4 text-right">Kalan</th>
-                <th class="py-3 px-4 text-center">Durum</th>
-                <th class="py-3 px-4 text-center">İşlem</th>
-              </tr>
-            </thead>
-            <tbody id="family-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70">
-              <!-- Populated by JS -->
-            </tbody>
-            <tfoot class="bg-slate-100/80 dark:bg-slate-800/90 font-bold text-slate-900 dark:text-white border-t-2 border-slate-200 dark:border-slate-700">
-              <tr>
-                <td colspan="3" class="py-3.5 px-4 text-right uppercase text-xs tracking-wider text-slate-600 dark:text-slate-300">Aile Borçları Toplamı</td>
-                <td id="ft-foot-total" class="py-3.5 px-4 text-right tabular-nums">0 TL</td>
-                <td id="ft-foot-paid" class="py-3.5 px-4 text-right text-emerald-600 dark:text-emerald-400 tabular-nums">0 TL</td>
-                <td id="ft-foot-remaining" class="py-3.5 px-4 text-right text-purple-600 dark:text-purple-400 tabular-nums">0 TL</td>
-                <td colspan="2"></td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+      <!-- Cards Grid -->
+      <div id="credit-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <!-- Populated by JS -->
       </div>
-    </section>
 
-    <!-- ==================== TAB 3: KREDİ & TAKSİT TAKİBİ ==================== -->
-    <section id="tab-installments" class="tab-panel hidden space-y-4">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <i data-lucide="calendar-days" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
-              Kredi & Taksit Takibi (Aylık Plan)
-            </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Herhangi bir hücreye tıklayıp tutarları güncelleyebilirsiniz; toplamlar anında hesaplanır.</p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">Yıl Filtresi:</span>
-            <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
-              <button onclick="setYearFilter('all')" id="yf-all" class="yf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">Tümü</button>
-              <button onclick="setYearFilter('2026')" id="yf-2026" class="yf-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">2026</button>
-              <button onclick="setYearFilter('2027')" id="yf-2027" class="yf-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">2027</button>
-              <button onclick="setYearFilter('2028')" id="yf-2028" class="yf-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">2028</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto custom-scrollbar">
-          <table class="w-full text-xs sm:text-sm text-left border-collapse">
-            <thead id="installments-thead" class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
-              <!-- Populated by JS -->
-            </thead>
-            <tbody id="installments-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70">
-              <!-- Populated by JS -->
-            </tbody>
-            <tfoot id="installments-tfoot" class="bg-slate-100/90 dark:bg-slate-800/95 font-bold text-slate-900 dark:text-white border-t-2 border-slate-300 dark:border-slate-700">
-              <!-- Populated by JS -->
-            </tfoot>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 4: ANALİZ & SİMÜLATÖR (NE ZAMAN BİTER?) ==================== -->
-    <section id="tab-analysis" class="tab-panel hidden space-y-6">
-      <!-- 1. Payoff Countdown & Overall Progress -->
+      <!-- Comparison Chart -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
-          <div class="flex items-center gap-3">
-            <div class="p-2.5 rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
-              <i data-lucide="hourglass" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Borç Bitiş Tarihi & Geri Sayım</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">İnşaat, aile ve taksit borçlarınızın toplu ilerleme ve sıfırlanma projeksiyonu</p>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60">
-              Başlangıç: Aralık 2026
-            </span>
-          </div>
+        <div class="mb-4">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Kullanılan vs Kullanılabilir Limit Karşılaştırması</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Tüm kredi kartlarınızın doluluk dağılımı (yatay yığılmış grafik)</p>
         </div>
-
-        <!-- KPI Row -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Taksitlerin Bitiş / Rahatlama Ayı</div>
-            <div id="an-payoff-date" class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1.5">—</div>
-            <div id="an-payoff-countdown" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Hesaplanıyor...</div>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Başabaş (Artıya Geçiş) Ayı</div>
-            <div id="an-breakeven-date" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1.5">—</div>
-            <div id="an-breakeven-note" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Aylık gelirin gideri aştığı ay</div>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tüm Kategoriler Kalan Borç</div>
-            <div id="an-total-remaining" class="text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-1.5 tabular-nums">0 TL</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">İnşaat + Aile + Kalan Taksit</div>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Dönem Sonu Kümülatif Nakit</div>
-            <div id="an-end-cumulative" class="text-xl font-extrabold text-slate-900 dark:text-white mt-1.5 tabular-nums">0 TL</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Nisan 2028 sonunda biriken net</div>
-          </div>
-        </div>
-
-        <!-- Overall Progress Bar -->
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
-            <span class="font-semibold text-slate-700 dark:text-slate-200">Genel Borç Ödeme İlerlemesi (İnşaat + Aile + Taksit Geçmişi)</span>
-            <span id="an-progress-label" class="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">%0 Ödendi</span>
-          </div>
-          <div class="w-full h-4 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex shadow-inner">
-            <div id="an-progress-paid" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500" style="width: 0%"></div>
-            <div id="an-progress-rem" class="h-full bg-rose-400/30 dark:bg-rose-500/25 transition-all duration-500" style="width: 100%"></div>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 mt-2">
-            <span>Toplam Ödenen: <strong id="an-progress-paid-tl" class="text-emerald-600 dark:text-emerald-400 tabular-nums">0 TL</strong></span>
-            <span>Toplam Kalan: <strong id="an-progress-rem-tl" class="text-rose-600 dark:text-rose-400 tabular-nums">0 TL</strong></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. Early Payoff / Lump Sum Simulator -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="p-2.5 rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
-              <i data-lucide="calculator" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h2 class="text-base font-bold text-slate-900 dark:text-white">Erken Ödeme Simülatörü</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Elinize toplu para geçtiğinde en verimli kapatma planını görün</p>
-            </div>
-          </div>
-
-          <div class="space-y-4">
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Ekstra Ödeme Tutarı (TL)</label>
-              <input type="number" id="sim-amount" min="0" step="1000" value="50000" oninput="runSimulator()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <div class="flex flex-wrap gap-1.5 mt-2">
-                <button type="button" onclick="setSimPreset(10000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950/60 dark:text-slate-300 transition">10.000 TL</button>
-                <button type="button" onclick="setSimPreset(25000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950/60 dark:text-slate-300 transition">25.000 TL</button>
-                <button type="button" onclick="setSimPreset(50000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950/60 dark:text-slate-300 transition">50.000 TL</button>
-                <button type="button" onclick="setSimPreset(100000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950/60 dark:text-slate-300 transition">100.000 TL</button>
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1.5">Ödeme Stratejisi</label>
-              <div class="space-y-2">
-                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 cursor-pointer hover:border-indigo-400 transition">
-                  <input type="radio" name="sim-strategy" value="highest-monthly" checked onchange="runSimulator()" class="mt-0.5 accent-indigo-600" />
-                  <div>
-                    <div class="text-xs font-bold text-slate-900 dark:text-white">En Yüksek Aylık Taksiti Kapat</div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Aylık bütçe yükünü en çok rahatlatan banka/taksitlere odaklanır</div>
-                  </div>
-                </label>
-                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 cursor-pointer hover:border-indigo-400 transition">
-                  <input type="radio" name="sim-strategy" value="smallest" onchange="runSimulator()" class="mt-0.5 accent-indigo-600" />
-                  <div>
-                    <div class="text-xs font-bold text-slate-900 dark:text-white">En Küçük Borcu Kapat (Kartopu)</div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Kalan bakiyesi en düşük kalemleri hızla sıfırlar</div>
-                  </div>
-                </label>
-                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 cursor-pointer hover:border-indigo-400 transition">
-                  <input type="radio" name="sim-strategy" value="non-bank" onchange="runSimulator()" class="mt-0.5 accent-indigo-600" />
-                  <div>
-                    <div class="text-xs font-bold text-slate-900 dark:text-white">İnşaat ve Aile Borçlarını Önce Kapat</div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Öncelikle şahıs/esnaf borçlarını temizler</div>
-                  </div>
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Simulation Results -->
-        <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">Simülasyon Sonucu</h3>
-            <span id="sim-strategy-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">En Yüksek Aylık Taksit</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-            <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
-              <div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Aylık Rahatlama</div>
-              <div id="sim-monthly-relief" class="text-lg font-extrabold text-emerald-700 dark:text-emerald-400 mt-1 tabular-nums">0 TL</div>
-            </div>
-            <div class="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-900/50">
-              <div class="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">Kapanan Kalem</div>
-              <div id="sim-closed-count" class="text-lg font-extrabold text-indigo-700 dark:text-indigo-400 mt-1 tabular-nums">0 Adet</div>
-            </div>
-            <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/50">
-              <div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">Erken Artıya Geçiş</div>
-              <div id="sim-months-saved" class="text-lg font-extrabold text-amber-700 dark:text-amber-400 mt-1 tabular-nums">0 Ay</div>
-            </div>
-          </div>
-
-          <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">Önerilen Ödeme Dağılımı</div>
-          <div id="sim-recommendations" class="flex-1 space-y-2 overflow-y-auto custom-scrollbar max-h-60 pr-1">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. Monthly Cash Flow & Cumulative Projection -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Aylık Nakit Akışı & Kümülatif Birikim Projeksiyonu</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Maaş (Benim + Eşimin) − Taksit gideri ve ay ay biriken kümülatif nakit/açık durumu</p>
-        </div>
-
         <div class="relative h-72 sm:h-80 w-full">
-          <canvas id="chart-projection"></canvas>
-        </div>
-
-        <div class="overflow-x-auto custom-scrollbar rounded-xl border border-slate-200 dark:border-slate-800">
-          <table class="w-full text-xs sm:text-sm text-left">
-            <thead class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
-              <tr>
-                <th class="py-3 px-4">Yıl / Ay</th>
-                <th class="py-3 px-4 text-right">Toplam Maaş</th>
-                <th class="py-3 px-4 text-right">Aylık Taksit</th>
-                <th class="py-3 px-4 text-right">Aylık Net (Artış/Açık)</th>
-                <th class="py-3 px-4 text-right">Kümülatif Nakit Durumu</th>
-                <th class="py-3 px-4 text-center">Durum</th>
-              </tr>
-            </thead>
-            <tbody id="projection-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70">
-              <!-- Populated by JS -->
-            </tbody>
-          </table>
+          <canvas id="chart-card-limits"></canvas>
         </div>
       </div>
     </section>
@@ -893,12 +546,22 @@
       { year: 2028, month: 'Nisan', mehmet: 0, halkKK: 0, halk: 0, vakif: 0, yapiKK: 1997, yapi: 0, qnb: 0, halkMelek: 0, halkKKMelek: 0, yas46: 0, hadi: 0, isBank: 0, mySalary: 103680, spouseSalary: 46000 }
     ];
 
+    const DEFAULT_CREDIT_CARDS = [
+      { id: 'cc-halk', bankKey: 'halkKK', name: 'Halk Bankası KK', limit: 250000, cutoffDay: 15, dueDay: 25, minRate: 0.40, balanceOverride: null },
+      { id: 'cc-yapi', bankKey: 'yapiKK', name: 'Yapı Kredi KK', limit: 100000, cutoffDay: 10, dueDay: 20, minRate: 0.40, balanceOverride: null },
+      { id: 'cc-qnb', bankKey: 'qnb', name: 'QNB', limit: 150000, cutoffDay: 12, dueDay: 22, minRate: 0.40, balanceOverride: null },
+      { id: 'cc-halk-melek', bankKey: 'halkKKMelek', name: 'Halk Bank KK Melek', limit: 100000, cutoffDay: 18, dueDay: 28, minRate: 0.40, balanceOverride: null },
+      { id: 'cc-isbank', bankKey: 'isBank', name: 'İş Bankası', limit: 50000, cutoffDay: 5, dueDay: 15, minRate: 0.40, balanceOverride: null },
+      { id: 'cc-hadi', bankKey: 'hadi', name: 'Hadi', limit: 25000, cutoffDay: 20, dueDay: 30, minRate: 0.40, balanceOverride: null }
+    ];
+
     // ==================== STATE ====================
     let state = {
       construction: [],
       family: [],
       installments: [],
-      paymentHistory: []
+      paymentHistory: [],
+      creditCards: []
     };
     let constructionFilter = 'all';
     let yearFilter = 'all';
@@ -940,7 +603,8 @@
       construction: JSON.parse(JSON.stringify(DEFAULT_CONSTRUCTION)),
       family: JSON.parse(JSON.stringify(DEFAULT_FAMILY)),
       installments: JSON.parse(JSON.stringify(DEFAULT_INSTALLMENTS)),
-      paymentHistory: []
+      paymentHistory: [],
+      creditCards: JSON.parse(JSON.stringify(DEFAULT_CREDIT_CARDS))
     });
 
     function loadState() {
@@ -950,6 +614,9 @@
           const parsed = JSON.parse(saved);
           if (parsed && Array.isArray(parsed.construction) && Array.isArray(parsed.family) && Array.isArray(parsed.installments)) {
             if (!Array.isArray(parsed.paymentHistory)) parsed.paymentHistory = [];
+            if (!Array.isArray(parsed.creditCards) || parsed.creditCards.length === 0) {
+              parsed.creditCards = JSON.parse(JSON.stringify(DEFAULT_CREDIT_CARDS));
+            }
             state = parsed;
             return;
           }
@@ -1048,12 +715,12 @@
       document.getElementById(`tab-${tabId}`).classList.remove('hidden');
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('bg-brand-600', 'bg-emerald-600', 'text-white', 'shadow-sm');
+        btn.classList.remove('bg-brand-600', 'bg-emerald-600', 'bg-indigo-600', 'bg-sky-600', 'text-white', 'shadow-sm');
         btn.classList.add('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
       });
       const activeBtn = document.getElementById(`tab-btn-${tabId}`);
       activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
-      const activeColor = tabId === 'payment' ? 'bg-emerald-600' : (tabId === 'analysis' ? 'bg-indigo-600' : 'bg-brand-600');
+      const activeColor = tabId === 'payment' ? 'bg-emerald-600' : (tabId === 'analysis' ? 'bg-indigo-600' : (tabId === 'cards' ? 'bg-sky-600' : 'bg-brand-600'));
       activeBtn.classList.add(activeColor, 'text-white', 'shadow-sm');
 
       if (tabId === 'dashboard') {
@@ -1062,6 +729,8 @@
         renderPaymentScreen();
       } else if (tabId === 'analysis') {
         renderAnalysisTab();
+      } else if (tabId === 'cards') {
+        renderCreditCardsTab();
       }
       lucide.createIcons();
     }
@@ -1812,170 +1481,174 @@
       lucide.createIcons();
     }
 
-    function openQuickInstallmentPay(rowIdx) {
-      const row = state.installments[rowIdx];
-      if (!row) return;
-      const firstCol = BANK_COLUMNS.find(c => (Number(row[c.key]) || 0) > 0);
-      if (!firstCol) return;
-      openPaymentModal('installments', `${rowIdx}|${firstCol.key}`);
-    }
-
-    function fillFullPaymentModal() {
-      if (activeModalPayment) {
-        document.getElementById('pm-amount').value = Number(activeModalPayment.remaining.toFixed(2));
+    // ==================== CREDIT CARDS & LIMIT TRACKING ====================
+    function getCardUsedBalance(card) {
+      if (card.balanceOverride !== null && card.balanceOverride !== undefined && card.balanceOverride !== '') {
+        return Math.max(0, Number(card.balanceOverride) || 0);
       }
-    }
-
-    function closePaymentModal() {
-      const m = document.getElementById('payment-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-      activeModalPayment = null;
-    }
-
-    document.getElementById('payment-modal-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!activeModalPayment) return;
-      const amount = Number(document.getElementById('pm-amount').value) || 0;
-      const date = document.getElementById('pm-date').value || getTodayISO();
-      const note = document.getElementById('pm-note').value;
-      if (amount <= 0) return;
-
-      if (recordPayment(activeModalPayment.cat, activeModalPayment.refId, amount, date, note)) {
-        closePaymentModal();
-        showToast(`${fmtSmart(amount)} ödeme kaydedildi ve borçtan düşüldü.`);
+      if (card.bankKey) {
+        return state.installments.reduce((s, r) => s + (Number(r[card.bankKey]) || 0), 0);
       }
-    });
-
-    // ==================== ANALYSIS & EARLY PAYOFF SIMULATOR ====================
-    function setSimPreset(val) {
-      document.getElementById('sim-amount').value = val;
-      runSimulator();
+      return 0;
     }
 
-    function renderAnalysisTab() {
-      const cTotal = state.construction.reduce((s, x) => s + getRowTotal(x), 0);
-      const cPaid = state.construction.reduce((s, x) => s + (Number(x.paid) || 0), 0);
-      const cRem = Math.max(0, cTotal - cPaid);
+    function getDaysUntilDue(dueDay) {
+      const today = new Date();
+      const y = today.getFullYear();
+      const m = today.getMonth();
+      const clampedDay = Math.min(Number(dueDay) || 1, new Date(y, m + 1, 0).getDate());
+      let dueDate = new Date(y, m, clampedDay);
+      dueDate.setHours(0, 0, 0, 0);
+      const todayStart = new Date(y, m, today.getDate());
+      let diffDays = Math.round((dueDate - todayStart) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) {
+        const nextClamped = Math.min(Number(dueDay) || 1, new Date(y, m + 2, 0).getDate());
+        dueDate = new Date(y, m + 1, nextClamped);
+        diffDays = Math.round((dueDate - todayStart) / (1000 * 60 * 60 * 24));
+      }
+      return diffDays;
+    }
 
-      const fTotal = state.family.reduce((s, x) => s + (Number(x.qty) || 0) * (Number(x.unit) || 0), 0);
-      const fPaid = state.family.reduce((s, x) => s + (Number(x.paid) || 0), 0);
-      const fRem = Math.max(0, fTotal - fPaid);
+    function renderCreditCardsTab() {
+      const grid = document.getElementById('credit-cards-grid');
+      if (!grid) return;
 
-      const instRem = state.installments.reduce((s, row) => s + getMonthExpense(row), 0);
-      const instPaidHistory = state.paymentHistory
-        .filter(p => p.category === 'installments')
-        .reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      let totalLimit = 0;
+      let totalUsed = 0;
+      let totalMinPay = 0;
 
-      const grandPaid = cPaid + fPaid + instPaidHistory;
-      const grandRem = cRem + fRem + instRem;
-      const grandTotal = grandPaid + grandRem;
-      const pctPaid = grandTotal > 0 ? Math.min(100, (grandPaid / grandTotal) * 100) : 100;
+      const enriched = state.creditCards.map(card => {
+        const limit = Math.max(0, Number(card.limit) || 0);
+        const used = getCardUsedBalance(card);
+        const available = Math.max(0, limit - used);
+        const utilPct = limit > 0 ? (used / limit) * 100 : (used > 0 ? 100 : 0);
+        const minRate = Number(card.minRate) === 0.20 ? 0.20 : 0.40;
+        const minPay = used * minRate;
+        const daysToDue = getDaysUntilDue(card.dueDay);
+        const isOverride = card.balanceOverride !== null && card.balanceOverride !== undefined && card.balanceOverride !== '';
 
-      document.getElementById('an-total-remaining').textContent = fmtSmart(grandRem);
-      document.getElementById('an-progress-label').textContent = `%${pctPaid.toFixed(1)} Ödendi`;
-      document.getElementById('an-progress-paid').style.width = `${pctPaid.toFixed(1)}%`;
-      document.getElementById('an-progress-rem').style.width = `${(100 - pctPaid).toFixed(1)}%`;
-      document.getElementById('an-progress-paid-tl').textContent = fmtSmart(grandPaid);
-      document.getElementById('an-progress-rem-tl').textContent = fmtSmart(grandRem);
-
-      // Payoff date (last month with expense > 0, or threshold drop)
-      let lastDebtIdx = -1;
-      let firstBreakevenIdx = -1;
-      let cumulative = 0;
-
-      const projectionRows = state.installments.map((row, idx) => {
-        const exp = getMonthExpense(row);
-        const inc = getMonthIncome(row);
-        const net = inc - exp;
-        cumulative += net;
-        if (exp > 0) lastDebtIdx = idx;
-        if (firstBreakevenIdx === -1 && net >= 0 && inc > 0) firstBreakevenIdx = idx;
-        return { ...row, exp, inc, net, cumulative };
+        totalLimit += limit;
+        totalUsed += used;
+        totalMinPay += minPay;
+        return { card, limit, used, available, utilPct, minRate, minPay, daysToDue, isOverride };
       });
 
-      const endCum = projectionRows.length > 0 ? projectionRows[projectionRows.length - 1].cumulative : 0;
-      const endCumEl = document.getElementById('an-end-cumulative');
-      endCumEl.textContent = `${endCum > 0 ? '+' : ''}${fmtSmart(endCum)}`;
-      endCumEl.className = `text-xl font-extrabold mt-1.5 tabular-nums ${endCum < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`;
+      const totalAvailable = Math.max(0, totalLimit - totalUsed);
+      const avgUtil = totalLimit > 0 ? (totalUsed / totalLimit) * 100 : 0;
 
-      if (lastDebtIdx === -1) {
-        document.getElementById('an-payoff-date').textContent = 'Borç Yok!';
-        document.getElementById('an-payoff-countdown').textContent = 'Tüm taksitler sıfırlandı';
-      } else {
-        const lastRow = state.installments[lastDebtIdx];
-        document.getElementById('an-payoff-date').textContent = `${lastRow.month} ${lastRow.year}`;
-        document.getElementById('an-payoff-countdown').textContent = `Aralık 2026'dan itibaren ${lastDebtIdx + 1}. ay sonunda`;
-      }
+      document.getElementById('cc-kpi-limit').textContent = fmtSmart(totalLimit);
+      document.getElementById('cc-kpi-count').textContent = `${enriched.length} Aktif Kart`;
+      document.getElementById('cc-kpi-used').textContent = fmtSmart(totalUsed);
+      document.getElementById('cc-kpi-min-pay').textContent = fmtSmart(totalMinPay);
+      document.getElementById('cc-kpi-available').textContent = fmtSmart(totalAvailable);
+      document.getElementById('cc-kpi-util').textContent = `%${avgUtil.toFixed(1)}`;
+      const kpiBar = document.getElementById('cc-kpi-util-bar');
+      kpiBar.style.width = `${Math.min(100, avgUtil).toFixed(1)}%`;
+      kpiBar.className = `h-1.5 rounded-full transition-all duration-500 ${avgUtil > 75 ? 'bg-rose-500' : (avgUtil >= 40 ? 'bg-amber-500' : 'bg-emerald-500')}`;
 
-      if (firstBreakevenIdx === -1) {
-        document.getElementById('an-breakeven-date').textContent = 'Henüz Yok';
-        document.getElementById('an-breakeven-note').textContent = 'Gelir henüz gideri aşmıyor';
-      } else {
-        const beRow = state.installments[firstBreakevenIdx];
-        document.getElementById('an-breakeven-date').textContent = `${beRow.month} ${beRow.year}`;
-        document.getElementById('an-breakeven-note').textContent = `Aylık bütçe ilk kez +${fmtSmart(projectionRows[firstBreakevenIdx].net)} verir`;
-      }
+      grid.innerHTML = enriched.map(({ card, limit, used, available, utilPct, minRate, minPay, daysToDue, isOverride }) => {
+        const isHigh = utilPct > 75;
+        const isMid = utilPct >= 40 && utilPct <= 75;
+        const barColor = isHigh ? 'bg-rose-500' : (isMid ? 'bg-amber-500' : 'bg-emerald-500');
+        const textColor = isHigh ? 'text-rose-600 dark:text-rose-400' : (isMid ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400');
+        const dueSoon = daysToDue <= 5;
 
-      // Render projection table
-      const tbody = document.getElementById('projection-tbody');
-      tbody.innerHTML = projectionRows.map((r, idx) => {
-        const isDeficit = r.net < 0;
-        const isBreakeven = idx === firstBreakevenIdx;
         return `
-          <tr class="${isBreakeven ? 'bg-emerald-50/70 dark:bg-emerald-950/30 ring-1 ring-inset ring-emerald-400/50' : 'hover:bg-slate-50/70 dark:hover:bg-slate-800/40'} transition">
-            <td class="py-2.5 px-4 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
-              <span class="text-slate-400 font-normal mr-1">${r.year}</span>${r.month}
-              ${isBreakeven ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">Başabaş</span>' : ''}
-            </td>
-            <td class="py-2.5 px-4 text-right tabular-nums text-slate-700 dark:text-slate-200">${fmtSmart(r.inc)}</td>
-            <td class="py-2.5 px-4 text-right tabular-nums text-rose-600 dark:text-rose-400">${fmtSmart(r.exp)}</td>
-            <td class="py-2.5 px-4 text-right tabular-nums font-bold ${isDeficit ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${r.net > 0 ? '+' : ''}${fmtSmart(r.net)}</td>
-            <td class="py-2.5 px-4 text-right tabular-nums font-bold ${r.cumulative < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-indigo-600 dark:text-indigo-400'}">${r.cumulative > 0 ? '+' : ''}${fmtSmart(r.cumulative)}</td>
-            <td class="py-2.5 px-4 text-center">
-              ${isDeficit
-                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">Açık</span>'
-                : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Artı</span>'}
-            </td>
-          </tr>
+          <div class="bg-white dark:bg-slate-900 border ${isHigh ? 'border-rose-300 dark:border-rose-800/80' : 'border-slate-200 dark:border-slate-800'} rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <!-- Top -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h3 class="text-base font-bold text-slate-900 dark:text-white truncate">${card.name}</h3>
+                  ${isOverride ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">Manuel</span>' : '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Otomatik</span>'}
+                </div>
+                <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                  ${isHigh ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">Yüksek Doluluk</span>' : ''}
+                  ${dueSoon ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">Son Ödeme: ${daysToDue === 0 ? 'Bugün' : daysToDue + ' gün'}</span>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openEditCardModal('${card.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/50 transition" title="Kartı Düzenle">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                ${!card.bankKey ? `<button onclick="deleteCreditCard('${card.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Sil"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+              </div>
+            </div>
+
+            <!-- Progress -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-medium text-slate-500 dark:text-slate-400">Doluluk Oranı</span>
+                <span class="font-extrabold tabular-nums ${textColor}">%${utilPct.toFixed(1)}</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500 ${barColor}" style="width: ${Math.min(100, utilPct).toFixed(1)}%"></div>
+              </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Kullanılan</div>
+                <div class="text-sm font-bold text-rose-600 dark:text-rose-400 mt-0.5 tabular-nums">${fmtSmart(used)}</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Kullanılabilir</div>
+                <div class="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">${fmtSmart(available)}</div>
+              </div>
+            </div>
+
+            <!-- Footer Info -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500 dark:text-slate-400">Toplam Limit</span>
+                <span class="font-bold text-slate-900 dark:text-white tabular-nums">${fmtSmart(limit)}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500 dark:text-slate-400">Kesim / Son Ödeme</span>
+                <span class="font-semibold text-slate-700 dark:text-slate-200">Her ay ${card.cutoffDay} / ${card.dueDay}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500 dark:text-slate-400">Tahmini Asgari</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="toggleCardMinRate('${card.id}')" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 hover:bg-sky-100 transition" title="Asgari ödeme oranını değiştir (%20 / %40)">%${Math.round(minRate * 100)}</button>
+                  <span class="font-bold text-slate-900 dark:text-white tabular-nums">${fmtSmart(minPay)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
         `;
       }).join('');
 
-      // Projection Chart
-      const ctx = document.getElementById('chart-projection');
+      // Horizontal Stacked Bar Chart
+      const ctx = document.getElementById('chart-card-limits');
       if (ctx) {
-        if (charts.projection) charts.projection.destroy();
+        if (charts.cardLimits) charts.cardLimits.destroy();
         const isDark = document.documentElement.classList.contains('dark');
         const textColor = isDark ? '#cbd5e1' : '#475569';
         const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.25)';
 
-        charts.projection = new Chart(ctx, {
+        charts.cardLimits = new Chart(ctx, {
           type: 'bar',
           data: {
-            labels: projectionRows.map(r => `${r.month.slice(0, 3)} ${String(r.year).slice(2)}`),
+            labels: enriched.map(e => e.card.name),
             datasets: [
               {
-                label: 'Aylık Net (Artış / Açık)',
-                data: projectionRows.map(r => r.net),
-                backgroundColor: projectionRows.map(r => r.net >= 0 ? 'rgba(16, 185, 129, 0.78)' : 'rgba(244, 63, 94, 0.78)'),
-                borderRadius: 6,
-                order: 2
+                label: 'Kullanılan Limit (Borç)',
+                data: enriched.map(e => e.used),
+                backgroundColor: 'rgba(244, 63, 94, 0.85)',
+                borderRadius: 4
               },
               {
-                label: 'Kümülatif Nakit Durumu',
-                data: projectionRows.map(r => r.cumulative),
-                type: 'line',
-                borderColor: '#6366f1',
-                backgroundColor: 'rgba(99, 102, 241, 0.12)',
-                borderWidth: 2.5,
-                pointRadius: 3.5,
-                tension: 0.3,
-                fill: true,
-                order: 1
+                label: 'Kullanılabilir Limit',
+                data: enriched.map(e => e.available),
+                backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                borderRadius: 4
               }
             ]
           },
           options: {
+            indexAxis: 'y',
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
@@ -1983,131 +1656,124 @@
               legend: { labels: { color: textColor, font: { family: 'Inter', size: 12 } } },
               tooltip: {
                 callbacks: {
-                  label: (c) => `${c.dataset.label}: ${c.raw > 0 ? '+' : ''}${fmtSmart(c.raw)}`
+                  label: (c) => `${c.dataset.label}: ${fmtSmart(c.raw)}`
                 }
               }
             },
             scales: {
-              x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } },
-              y: {
-                ticks: { color: textColor, callback: (v) => (Math.abs(v) >= 1000 ? (v / 1000) + 'k' : v) },
+              x: {
+                stacked: true,
+                ticks: { color: textColor, callback: (v) => (v >= 1000 ? (v / 1000) + 'k' : v) },
                 grid: { color: gridColor }
+              },
+              y: {
+                stacked: true,
+                ticks: { color: textColor, font: { size: 11 } },
+                grid: { display: false }
               }
             }
           }
         });
       }
-
-      runSimulator();
+      lucide.createIcons();
     }
 
-    function runSimulator() {
-      const lumpSum = Math.max(0, Number(document.getElementById('sim-amount').value) || 0);
-      const strategyInput = document.querySelector('input[name="sim-strategy"]:checked');
-      const strategy = strategyInput ? strategyInput.value : 'highest-monthly';
+    function toggleCardMinRate(cardId) {
+      const card = state.creditCards.find(c => c.id === cardId);
+      if (!card) return;
+      card.minRate = Number(card.minRate) === 0.20 ? 0.40 : 0.20;
+      saveState();
+      renderCreditCardsTab();
+    }
 
-      const badgeMap = {
-        'highest-monthly': 'En Yüksek Aylık Taksit',
-        'smallest': 'En Küçük Borç (Kartopu)',
-        'non-bank': 'İnşaat & Aile Öncelikli'
-      };
-      document.getElementById('sim-strategy-badge').textContent = badgeMap[strategy] || '';
+    function openAddCardModal() {
+      document.getElementById('card-modal-title').textContent = 'Yeni Kredi Kartı Ekle';
+      document.getElementById('cm-id').value = '';
+      document.getElementById('cm-name').value = '';
+      document.getElementById('cm-limit').value = 50000;
+      document.getElementById('cm-min-rate').value = '0.40';
+      document.getElementById('cm-cutoff').value = 15;
+      document.getElementById('cm-due').value = 25;
+      document.getElementById('cm-override').value = '';
+      const m = document.getElementById('card-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.getElementById('cm-name').focus();
+    }
 
-      // Gather candidate items
-      const candidates = [];
-      state.construction.forEach(item => {
-        const rem = Math.max(0, getRowTotal(item) - (Number(item.paid) || 0));
-        if (rem > 0) {
-          candidates.push({ type: 'construction', typeLabel: 'İnşaat', label: item.name, remaining: rem, monthlyRelief: 0 });
-        }
-      });
-      state.family.forEach(item => {
-        const rem = Math.max(0, (Number(item.qty) || 0) * (Number(item.unit) || 0) - (Number(item.paid) || 0));
-        if (rem > 0) {
-          candidates.push({ type: 'family', typeLabel: 'Aile Borcu', label: item.name, remaining: rem, monthlyRelief: 0 });
-        }
-      });
-      // Aggregate bank installments by bank column (total remaining + max monthly payment as relief indicator)
-      BANK_COLUMNS.forEach(col => {
-        const totalBankRem = state.installments.reduce((s, r) => s + (Number(r[col.key]) || 0), 0);
-        const firstActiveMonth = state.installments.find(r => (Number(r[col.key]) || 0) > 0);
-        const monthlyAmt = firstActiveMonth ? (Number(firstActiveMonth[col.key]) || 0) : 0;
-        if (totalBankRem > 0) {
-          candidates.push({ type: 'installments', typeLabel: 'Banka/Taksit', label: col.label, remaining: totalBankRem, monthlyRelief: monthlyAmt });
-        }
-      });
+    function openEditCardModal(cardId) {
+      const card = state.creditCards.find(c => c.id === cardId);
+      if (!card) return;
+      document.getElementById('card-modal-title').textContent = 'Kredi Kartı Düzenle';
+      document.getElementById('cm-id').value = card.id;
+      document.getElementById('cm-name').value = card.name;
+      document.getElementById('cm-limit').value = card.limit;
+      document.getElementById('cm-min-rate').value = Number(card.minRate) === 0.20 ? '0.20' : '0.40';
+      document.getElementById('cm-cutoff').value = card.cutoffDay;
+      document.getElementById('cm-due').value = card.dueDay;
+      document.getElementById('cm-override').value = (card.balanceOverride !== null && card.balanceOverride !== undefined) ? card.balanceOverride : '';
+      const m = document.getElementById('card-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
 
-      let sorted = [...candidates];
-      if (strategy === 'highest-monthly') {
-        sorted.sort((a, b) => (b.monthlyRelief - a.monthlyRelief) || (a.remaining - b.remaining));
-      } else if (strategy === 'smallest') {
-        sorted.sort((a, b) => a.remaining - b.remaining);
-      } else if (strategy === 'non-bank') {
-        sorted.sort((a, b) => {
-          const aPri = a.type === 'installments' ? 1 : 0;
-          const bPri = b.type === 'installments' ? 1 : 0;
-          if (aPri !== bPri) return aPri - bPri;
-          return a.remaining - b.remaining;
+    function closeCardModal() {
+      const m = document.getElementById('card-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function deleteCreditCard(cardId) {
+      const card = state.creditCards.find(c => c.id === cardId);
+      if (!card) return;
+      openConfirm('Kartı Sil', `"${card.name}" kartını silmek istediğinize emin misiniz?`, () => {
+        state.creditCards = state.creditCards.filter(c => c.id !== cardId);
+        saveState();
+        renderCreditCardsTab();
+        showToast('Kredi kartı silindi.', 'info');
+      });
+    }
+
+    document.getElementById('card-modal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('cm-id').value;
+      const name = document.getElementById('cm-name').value.trim();
+      const limit = Math.max(0, Number(document.getElementById('cm-limit').value) || 0);
+      const minRate = Number(document.getElementById('cm-min-rate').value) || 0.40;
+      const cutoffDay = Math.min(31, Math.max(1, Number(document.getElementById('cm-cutoff').value) || 15));
+      const dueDay = Math.min(31, Math.max(1, Number(document.getElementById('cm-due').value) || 25));
+      const overrideRaw = document.getElementById('cm-override').value.trim();
+      const balanceOverride = overrideRaw === '' ? null : Math.max(0, Number(overrideRaw) || 0);
+      if (!name) return;
+
+      if (id) {
+        const card = state.creditCards.find(c => c.id === id);
+        if (card) {
+          card.name = name;
+          card.limit = limit;
+          card.minRate = minRate;
+          card.cutoffDay = cutoffDay;
+          card.dueDay = dueDay;
+          card.balanceOverride = balanceOverride;
+        }
+        showToast(`${name} kart bilgileri güncellendi.`);
+      } else {
+        state.creditCards.push({
+          id: 'cc-custom-' + Date.now(),
+          bankKey: null,
+          name,
+          limit,
+          cutoffDay,
+          dueDay,
+          minRate,
+          balanceOverride
         });
+        showToast(`${name} kartı eklendi.`);
       }
-
-      let budget = lumpSum;
-      let totalMonthlyRelief = 0;
-      let closedCount = 0;
-      const recs = [];
-
-      for (const item of sorted) {
-        if (budget <= 0) break;
-        const pay = Math.min(budget, item.remaining);
-        const isClosed = pay >= item.remaining - 0.01;
-        if (isClosed) {
-          closedCount++;
-          totalMonthlyRelief += item.monthlyRelief;
-        } else if (item.type === 'installments' && item.remaining > 0) {
-          totalMonthlyRelief += item.monthlyRelief * (pay / item.remaining);
-        }
-        recs.push({ ...item, pay, isClosed });
-        budget -= pay;
-      }
-
-      // Estimate months saved to reach positive cumulative balance
-      const baseNetAvg = state.installments.length > 0
-        ? state.installments.reduce((s, r) => s + (getMonthIncome(r) - getMonthExpense(r)), 0) / state.installments.length
-        : 0;
-      const baseDeficitMonths = state.installments.filter(r => getMonthIncome(r) < getMonthExpense(r)).length;
-      const simSavedMonths = lumpSum > 0 && baseDeficitMonths > 0
-        ? Math.min(baseDeficitMonths, Math.max(0, Math.round(lumpSum / Math.max(25000, Math.abs(baseNetAvg) || 25000))))
-        : 0;
-
-      document.getElementById('sim-monthly-relief').textContent = fmtSmart(totalMonthlyRelief);
-      document.getElementById('sim-closed-count').textContent = `${closedCount} Adet`;
-      document.getElementById('sim-months-saved').textContent = `${simSavedMonths} Ay`;
-
-      const recEl = document.getElementById('sim-recommendations');
-      if (recs.length === 0) {
-        recEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Simülasyon için tutar girin veya açık borç bulunmuyor.</div>`;
-        return;
-      }
-
-      recEl.innerHTML = recs.map(r => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border ${r.isClosed ? 'bg-emerald-50/70 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900/50' : 'bg-slate-50 border-slate-200 dark:bg-slate-800/50 dark:border-slate-700'}">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">${r.typeLabel}</span>
-              <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">${r.label}</span>
-            </div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              ${r.isClosed ? 'Tamamen kapanır' : `Kısmi düşüm (Kalan: ${fmtSmart(r.remaining - r.pay)})`}
-              ${r.monthlyRelief > 0 ? ` • Aylık ~${fmtSmart(r.isClosed ? r.monthlyRelief : r.monthlyRelief * (r.pay / r.remaining))} rahatlama` : ''}
-            </div>
-          </div>
-          <div class="text-right shrink-0">
-            <div class="text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">${fmtSmart(r.pay)}</div>
-            <div class="text-[10px] font-semibold ${r.isClosed ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">${r.isClosed ? 'Kapandı' : 'Azaltıldı'}</div>
-          </div>
-        </div>
-      `).join('');
-    }
+      saveState();
+      closeCardModal();
+      renderCreditCardsTab();
+    });
 
     // ==================== INIT ====================
     function renderAll() {
@@ -2118,6 +1784,9 @@
       renderPaymentScreen();
       if (document.getElementById('tab-analysis') && !document.getElementById('tab-analysis').classList.contains('hidden')) {
         renderAnalysisTab();
+      }
+      if (document.getElementById('tab-cards') && !document.getElementById('tab-cards').classList.contains('hidden')) {
+        renderCreditCardsTab();
       }
       lucide.createIcons();
     }
