@@ -251,6 +251,10 @@
           <i data-lucide="calendar-days" class="w-4 h-4"></i>
           Kredi & Taksit Takibi
         </button>
+        <button onclick="switchTab('analysis')" id="tab-btn-analysis" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          Analiz & Simülatör
+        </button>
       </nav>
     </div>
   </header>
@@ -634,6 +638,182 @@
       </div>
     </section>
 
+    <!-- ==================== TAB 4: ANALİZ & SİMÜLATÖR (NE ZAMAN BİTER?) ==================== -->
+    <section id="tab-analysis" class="tab-panel hidden space-y-6">
+      <!-- 1. Payoff Countdown & Overall Progress -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+              <i data-lucide="hourglass" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Borç Bitiş Tarihi & Geri Sayım</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">İnşaat, aile ve taksit borçlarınızın toplu ilerleme ve sıfırlanma projeksiyonu</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60">
+              Başlangıç: Aralık 2026
+            </span>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Taksitlerin Bitiş / Rahatlama Ayı</div>
+            <div id="an-payoff-date" class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1.5">—</div>
+            <div id="an-payoff-countdown" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Hesaplanıyor...</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Başabaş (Artıya Geçiş) Ayı</div>
+            <div id="an-breakeven-date" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1.5">—</div>
+            <div id="an-breakeven-note" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Aylık gelirin gideri aştığı ay</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tüm Kategoriler Kalan Borç</div>
+            <div id="an-total-remaining" class="text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-1.5 tabular-nums">0 TL</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">İnşaat + Aile + Kalan Taksit</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Dönem Sonu Kümülatif Nakit</div>
+            <div id="an-end-cumulative" class="text-xl font-extrabold text-slate-900 dark:text-white mt-1.5 tabular-nums">0 TL</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Nisan 2028 sonunda biriken net</div>
+          </div>
+        </div>
+
+        <!-- Overall Progress Bar -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Genel Borç Ödeme İlerlemesi (İnşaat + Aile + Taksit Geçmişi)</span>
+            <span id="an-progress-label" class="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">%0 Ödendi</span>
+          </div>
+          <div class="w-full h-4 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex shadow-inner">
+            <div id="an-progress-paid" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500" style="width: 0%"></div>
+            <div id="an-progress-rem" class="h-full bg-rose-400/30 dark:bg-rose-500/25 transition-all duration-500" style="width: 100%"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+            <span>Toplam Ödenen: <strong id="an-progress-paid-tl" class="text-emerald-600 dark:text-emerald-400 tabular-nums">0 TL</strong></span>
+            <span>Toplam Kalan: <strong id="an-progress-rem-tl" class="text-rose-600 dark:text-rose-400 tabular-nums">0 TL</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Early Payoff / Lump Sum Simulator -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="p-2.5 rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+              <i data-lucide="calculator" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Erken Ödeme Simülatörü</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Elinize toplu para geçtiğinde en verimli kapatma planını görün</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Ekstra Ödeme Tutarı (TL)</label>
+              <input type="number" id="sim-amount" min="0" step="1000" value="50000" oninput="runSimulator()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" onclick="setSimPreset(10000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950/60 dark:text-slate-300 transition">10.000 TL</button>
+                <button type="button" onclick="setSimPreset(25000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950/60 dark:text-slate-300 transition">25.000 TL</button>
+                <button type="button" onclick="setSimPreset(50000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950/60 dark:text-slate-300 transition">50.000 TL</button>
+                <button type="button" onclick="setSimPreset(100000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950/60 dark:text-slate-300 transition">100.000 TL</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1.5">Ödeme Stratejisi</label>
+              <div class="space-y-2">
+                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 cursor-pointer hover:border-indigo-400 transition">
+                  <input type="radio" name="sim-strategy" value="highest-monthly" checked onchange="runSimulator()" class="mt-0.5 accent-indigo-600" />
+                  <div>
+                    <div class="text-xs font-bold text-slate-900 dark:text-white">En Yüksek Aylık Taksiti Kapat</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Aylık bütçe yükünü en çok rahatlatan banka/taksitlere odaklanır</div>
+                  </div>
+                </label>
+                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 cursor-pointer hover:border-indigo-400 transition">
+                  <input type="radio" name="sim-strategy" value="smallest" onchange="runSimulator()" class="mt-0.5 accent-indigo-600" />
+                  <div>
+                    <div class="text-xs font-bold text-slate-900 dark:text-white">En Küçük Borcu Kapat (Kartopu)</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Kalan bakiyesi en düşük kalemleri hızla sıfırlar</div>
+                  </div>
+                </label>
+                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 cursor-pointer hover:border-indigo-400 transition">
+                  <input type="radio" name="sim-strategy" value="non-bank" onchange="runSimulator()" class="mt-0.5 accent-indigo-600" />
+                  <div>
+                    <div class="text-xs font-bold text-slate-900 dark:text-white">İnşaat ve Aile Borçlarını Önce Kapat</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Öncelikle şahıs/esnaf borçlarını temizler</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulation Results -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Simülasyon Sonucu</h3>
+            <span id="sim-strategy-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">En Yüksek Aylık Taksit</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+            <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
+              <div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Aylık Rahatlama</div>
+              <div id="sim-monthly-relief" class="text-lg font-extrabold text-emerald-700 dark:text-emerald-400 mt-1 tabular-nums">0 TL</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-900/50">
+              <div class="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">Kapanan Kalem</div>
+              <div id="sim-closed-count" class="text-lg font-extrabold text-indigo-700 dark:text-indigo-400 mt-1 tabular-nums">0 Adet</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/50">
+              <div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">Erken Artıya Geçiş</div>
+              <div id="sim-months-saved" class="text-lg font-extrabold text-amber-700 dark:text-amber-400 mt-1 tabular-nums">0 Ay</div>
+            </div>
+          </div>
+
+          <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">Önerilen Ödeme Dağılımı</div>
+          <div id="sim-recommendations" class="flex-1 space-y-2 overflow-y-auto custom-scrollbar max-h-60 pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Monthly Cash Flow & Cumulative Projection -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Aylık Nakit Akışı & Kümülatif Birikim Projeksiyonu</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Maaş (Benim + Eşimin) − Taksit gideri ve ay ay biriken kümülatif nakit/açık durumu</p>
+        </div>
+
+        <div class="relative h-72 sm:h-80 w-full">
+          <canvas id="chart-projection"></canvas>
+        </div>
+
+        <div class="overflow-x-auto custom-scrollbar rounded-xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <tr>
+                <th class="py-3 px-4">Yıl / Ay</th>
+                <th class="py-3 px-4 text-right">Toplam Maaş</th>
+                <th class="py-3 px-4 text-right">Aylık Taksit</th>
+                <th class="py-3 px-4 text-right">Aylık Net (Artış/Açık)</th>
+                <th class="py-3 px-4 text-right">Kümülatif Nakit Durumu</th>
+                <th class="py-3 px-4 text-center">Durum</th>
+              </tr>
+            </thead>
+            <tbody id="projection-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Footer -->
@@ -873,12 +1053,15 @@
       });
       const activeBtn = document.getElementById(`tab-btn-${tabId}`);
       activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
-      activeBtn.classList.add(tabId === 'payment' ? 'bg-emerald-600' : 'bg-brand-600', 'text-white', 'shadow-sm');
+      const activeColor = tabId === 'payment' ? 'bg-emerald-600' : (tabId === 'analysis' ? 'bg-indigo-600' : 'bg-brand-600');
+      activeBtn.classList.add(activeColor, 'text-white', 'shadow-sm');
 
       if (tabId === 'dashboard') {
         renderCharts();
       } else if (tabId === 'payment') {
         renderPaymentScreen();
+      } else if (tabId === 'analysis') {
+        renderAnalysisTab();
       }
       lucide.createIcons();
     }
@@ -1664,6 +1847,268 @@
       }
     });
 
+    // ==================== ANALYSIS & EARLY PAYOFF SIMULATOR ====================
+    function setSimPreset(val) {
+      document.getElementById('sim-amount').value = val;
+      runSimulator();
+    }
+
+    function renderAnalysisTab() {
+      const cTotal = state.construction.reduce((s, x) => s + getRowTotal(x), 0);
+      const cPaid = state.construction.reduce((s, x) => s + (Number(x.paid) || 0), 0);
+      const cRem = Math.max(0, cTotal - cPaid);
+
+      const fTotal = state.family.reduce((s, x) => s + (Number(x.qty) || 0) * (Number(x.unit) || 0), 0);
+      const fPaid = state.family.reduce((s, x) => s + (Number(x.paid) || 0), 0);
+      const fRem = Math.max(0, fTotal - fPaid);
+
+      const instRem = state.installments.reduce((s, row) => s + getMonthExpense(row), 0);
+      const instPaidHistory = state.paymentHistory
+        .filter(p => p.category === 'installments')
+        .reduce((s, p) => s + (Number(p.amount) || 0), 0);
+
+      const grandPaid = cPaid + fPaid + instPaidHistory;
+      const grandRem = cRem + fRem + instRem;
+      const grandTotal = grandPaid + grandRem;
+      const pctPaid = grandTotal > 0 ? Math.min(100, (grandPaid / grandTotal) * 100) : 100;
+
+      document.getElementById('an-total-remaining').textContent = fmtSmart(grandRem);
+      document.getElementById('an-progress-label').textContent = `%${pctPaid.toFixed(1)} Ödendi`;
+      document.getElementById('an-progress-paid').style.width = `${pctPaid.toFixed(1)}%`;
+      document.getElementById('an-progress-rem').style.width = `${(100 - pctPaid).toFixed(1)}%`;
+      document.getElementById('an-progress-paid-tl').textContent = fmtSmart(grandPaid);
+      document.getElementById('an-progress-rem-tl').textContent = fmtSmart(grandRem);
+
+      // Payoff date (last month with expense > 0, or threshold drop)
+      let lastDebtIdx = -1;
+      let firstBreakevenIdx = -1;
+      let cumulative = 0;
+
+      const projectionRows = state.installments.map((row, idx) => {
+        const exp = getMonthExpense(row);
+        const inc = getMonthIncome(row);
+        const net = inc - exp;
+        cumulative += net;
+        if (exp > 0) lastDebtIdx = idx;
+        if (firstBreakevenIdx === -1 && net >= 0 && inc > 0) firstBreakevenIdx = idx;
+        return { ...row, exp, inc, net, cumulative };
+      });
+
+      const endCum = projectionRows.length > 0 ? projectionRows[projectionRows.length - 1].cumulative : 0;
+      const endCumEl = document.getElementById('an-end-cumulative');
+      endCumEl.textContent = `${endCum > 0 ? '+' : ''}${fmtSmart(endCum)}`;
+      endCumEl.className = `text-xl font-extrabold mt-1.5 tabular-nums ${endCum < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`;
+
+      if (lastDebtIdx === -1) {
+        document.getElementById('an-payoff-date').textContent = 'Borç Yok!';
+        document.getElementById('an-payoff-countdown').textContent = 'Tüm taksitler sıfırlandı';
+      } else {
+        const lastRow = state.installments[lastDebtIdx];
+        document.getElementById('an-payoff-date').textContent = `${lastRow.month} ${lastRow.year}`;
+        document.getElementById('an-payoff-countdown').textContent = `Aralık 2026'dan itibaren ${lastDebtIdx + 1}. ay sonunda`;
+      }
+
+      if (firstBreakevenIdx === -1) {
+        document.getElementById('an-breakeven-date').textContent = 'Henüz Yok';
+        document.getElementById('an-breakeven-note').textContent = 'Gelir henüz gideri aşmıyor';
+      } else {
+        const beRow = state.installments[firstBreakevenIdx];
+        document.getElementById('an-breakeven-date').textContent = `${beRow.month} ${beRow.year}`;
+        document.getElementById('an-breakeven-note').textContent = `Aylık bütçe ilk kez +${fmtSmart(projectionRows[firstBreakevenIdx].net)} verir`;
+      }
+
+      // Render projection table
+      const tbody = document.getElementById('projection-tbody');
+      tbody.innerHTML = projectionRows.map((r, idx) => {
+        const isDeficit = r.net < 0;
+        const isBreakeven = idx === firstBreakevenIdx;
+        return `
+          <tr class="${isBreakeven ? 'bg-emerald-50/70 dark:bg-emerald-950/30 ring-1 ring-inset ring-emerald-400/50' : 'hover:bg-slate-50/70 dark:hover:bg-slate-800/40'} transition">
+            <td class="py-2.5 px-4 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+              <span class="text-slate-400 font-normal mr-1">${r.year}</span>${r.month}
+              ${isBreakeven ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">Başabaş</span>' : ''}
+            </td>
+            <td class="py-2.5 px-4 text-right tabular-nums text-slate-700 dark:text-slate-200">${fmtSmart(r.inc)}</td>
+            <td class="py-2.5 px-4 text-right tabular-nums text-rose-600 dark:text-rose-400">${fmtSmart(r.exp)}</td>
+            <td class="py-2.5 px-4 text-right tabular-nums font-bold ${isDeficit ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${r.net > 0 ? '+' : ''}${fmtSmart(r.net)}</td>
+            <td class="py-2.5 px-4 text-right tabular-nums font-bold ${r.cumulative < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-indigo-600 dark:text-indigo-400'}">${r.cumulative > 0 ? '+' : ''}${fmtSmart(r.cumulative)}</td>
+            <td class="py-2.5 px-4 text-center">
+              ${isDeficit
+                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">Açık</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Artı</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Projection Chart
+      const ctx = document.getElementById('chart-projection');
+      if (ctx) {
+        if (charts.projection) charts.projection.destroy();
+        const isDark = document.documentElement.classList.contains('dark');
+        const textColor = isDark ? '#cbd5e1' : '#475569';
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.25)';
+
+        charts.projection = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: projectionRows.map(r => `${r.month.slice(0, 3)} ${String(r.year).slice(2)}`),
+            datasets: [
+              {
+                label: 'Aylık Net (Artış / Açık)',
+                data: projectionRows.map(r => r.net),
+                backgroundColor: projectionRows.map(r => r.net >= 0 ? 'rgba(16, 185, 129, 0.78)' : 'rgba(244, 63, 94, 0.78)'),
+                borderRadius: 6,
+                order: 2
+              },
+              {
+                label: 'Kümülatif Nakit Durumu',
+                data: projectionRows.map(r => r.cumulative),
+                type: 'line',
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99, 102, 241, 0.12)',
+                borderWidth: 2.5,
+                pointRadius: 3.5,
+                tension: 0.3,
+                fill: true,
+                order: 1
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: textColor, font: { family: 'Inter', size: 12 } } },
+              tooltip: {
+                callbacks: {
+                  label: (c) => `${c.dataset.label}: ${c.raw > 0 ? '+' : ''}${fmtSmart(c.raw)}`
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } },
+              y: {
+                ticks: { color: textColor, callback: (v) => (Math.abs(v) >= 1000 ? (v / 1000) + 'k' : v) },
+                grid: { color: gridColor }
+              }
+            }
+          }
+        });
+      }
+
+      runSimulator();
+    }
+
+    function runSimulator() {
+      const lumpSum = Math.max(0, Number(document.getElementById('sim-amount').value) || 0);
+      const strategyInput = document.querySelector('input[name="sim-strategy"]:checked');
+      const strategy = strategyInput ? strategyInput.value : 'highest-monthly';
+
+      const badgeMap = {
+        'highest-monthly': 'En Yüksek Aylık Taksit',
+        'smallest': 'En Küçük Borç (Kartopu)',
+        'non-bank': 'İnşaat & Aile Öncelikli'
+      };
+      document.getElementById('sim-strategy-badge').textContent = badgeMap[strategy] || '';
+
+      // Gather candidate items
+      const candidates = [];
+      state.construction.forEach(item => {
+        const rem = Math.max(0, getRowTotal(item) - (Number(item.paid) || 0));
+        if (rem > 0) {
+          candidates.push({ type: 'construction', typeLabel: 'İnşaat', label: item.name, remaining: rem, monthlyRelief: 0 });
+        }
+      });
+      state.family.forEach(item => {
+        const rem = Math.max(0, (Number(item.qty) || 0) * (Number(item.unit) || 0) - (Number(item.paid) || 0));
+        if (rem > 0) {
+          candidates.push({ type: 'family', typeLabel: 'Aile Borcu', label: item.name, remaining: rem, monthlyRelief: 0 });
+        }
+      });
+      // Aggregate bank installments by bank column (total remaining + max monthly payment as relief indicator)
+      BANK_COLUMNS.forEach(col => {
+        const totalBankRem = state.installments.reduce((s, r) => s + (Number(r[col.key]) || 0), 0);
+        const firstActiveMonth = state.installments.find(r => (Number(r[col.key]) || 0) > 0);
+        const monthlyAmt = firstActiveMonth ? (Number(firstActiveMonth[col.key]) || 0) : 0;
+        if (totalBankRem > 0) {
+          candidates.push({ type: 'installments', typeLabel: 'Banka/Taksit', label: col.label, remaining: totalBankRem, monthlyRelief: monthlyAmt });
+        }
+      });
+
+      let sorted = [...candidates];
+      if (strategy === 'highest-monthly') {
+        sorted.sort((a, b) => (b.monthlyRelief - a.monthlyRelief) || (a.remaining - b.remaining));
+      } else if (strategy === 'smallest') {
+        sorted.sort((a, b) => a.remaining - b.remaining);
+      } else if (strategy === 'non-bank') {
+        sorted.sort((a, b) => {
+          const aPri = a.type === 'installments' ? 1 : 0;
+          const bPri = b.type === 'installments' ? 1 : 0;
+          if (aPri !== bPri) return aPri - bPri;
+          return a.remaining - b.remaining;
+        });
+      }
+
+      let budget = lumpSum;
+      let totalMonthlyRelief = 0;
+      let closedCount = 0;
+      const recs = [];
+
+      for (const item of sorted) {
+        if (budget <= 0) break;
+        const pay = Math.min(budget, item.remaining);
+        const isClosed = pay >= item.remaining - 0.01;
+        if (isClosed) {
+          closedCount++;
+          totalMonthlyRelief += item.monthlyRelief;
+        } else if (item.type === 'installments' && item.remaining > 0) {
+          totalMonthlyRelief += item.monthlyRelief * (pay / item.remaining);
+        }
+        recs.push({ ...item, pay, isClosed });
+        budget -= pay;
+      }
+
+      // Estimate months saved to reach positive cumulative balance
+      const baseNetAvg = state.installments.length > 0
+        ? state.installments.reduce((s, r) => s + (getMonthIncome(r) - getMonthExpense(r)), 0) / state.installments.length
+        : 0;
+      const baseDeficitMonths = state.installments.filter(r => getMonthIncome(r) < getMonthExpense(r)).length;
+      const simSavedMonths = lumpSum > 0 && baseDeficitMonths > 0
+        ? Math.min(baseDeficitMonths, Math.max(0, Math.round(lumpSum / Math.max(25000, Math.abs(baseNetAvg) || 25000))))
+        : 0;
+
+      document.getElementById('sim-monthly-relief').textContent = fmtSmart(totalMonthlyRelief);
+      document.getElementById('sim-closed-count').textContent = `${closedCount} Adet`;
+      document.getElementById('sim-months-saved').textContent = `${simSavedMonths} Ay`;
+
+      const recEl = document.getElementById('sim-recommendations');
+      if (recs.length === 0) {
+        recEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Simülasyon için tutar girin veya açık borç bulunmuyor.</div>`;
+        return;
+      }
+
+      recEl.innerHTML = recs.map(r => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border ${r.isClosed ? 'bg-emerald-50/70 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900/50' : 'bg-slate-50 border-slate-200 dark:bg-slate-800/50 dark:border-slate-700'}">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">${r.typeLabel}</span>
+              <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">${r.label}</span>
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              ${r.isClosed ? 'Tamamen kapanır' : `Kısmi düşüm (Kalan: ${fmtSmart(r.remaining - r.pay)})`}
+              ${r.monthlyRelief > 0 ? ` • Aylık ~${fmtSmart(r.isClosed ? r.monthlyRelief : r.monthlyRelief * (r.pay / r.remaining))} rahatlama` : ''}
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">${fmtSmart(r.pay)}</div>
+            <div class="text-[10px] font-semibold ${r.isClosed ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">${r.isClosed ? 'Kapandı' : 'Azaltıldı'}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
     // ==================== INIT ====================
     function renderAll() {
       renderDashboard();
@@ -1671,6 +2116,9 @@
       renderFamilyTable();
       renderInstallmentsTable();
       renderPaymentScreen();
+      if (document.getElementById('tab-analysis') && !document.getElementById('tab-analysis').classList.contains('hidden')) {
+        renderAnalysisTab();
+      }
       lucide.createIcons();
     }
 
