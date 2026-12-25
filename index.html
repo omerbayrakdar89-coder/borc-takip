@@ -664,14 +664,14 @@
       modal.classList.add('flex');
     }
 
-    document.getElementById('confirm-cancel').addEventListener('click', () => {
+    document.getElementById('confirm-cancel')?.addEventListener('click', () => {
       const modal = document.getElementById('confirm-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       confirmCallback = null;
     });
 
-    document.getElementById('confirm-ok').addEventListener('click', () => {
+    document.getElementById('confirm-ok')?.addEventListener('click', () => {
       const modal = document.getElementById('confirm-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -961,8 +961,10 @@
     }
 
     function renderConstructionTable() {
-      const q = (document.getElementById('construction-search').value || '').toLowerCase().trim();
+      const searchEl = document.getElementById('construction-search');
+      const q = (searchEl?.value || '').toLowerCase().trim();
       const tbody = document.getElementById('construction-tbody');
+      if (!tbody) return;
 
       let totalSum = 0, paidSum = 0, remSum = 0;
 
@@ -1065,7 +1067,7 @@
       document.getElementById('add-expense-form').reset();
     }
 
-    document.getElementById('add-expense-form').addEventListener('submit', (e) => {
+    document.getElementById('add-expense-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('new-item-name').value.trim();
       const qty = Number(document.getElementById('new-item-qty').value) || 0;
@@ -1084,6 +1086,7 @@
 
     function renderFamilyTable() {
       const tbody = document.getElementById('family-tbody');
+      if (!tbody) return;
       let totalSum = 0, paidSum = 0, remSum = 0;
 
       tbody.innerHTML = state.family.map(item => {
@@ -1154,6 +1157,7 @@
       const thead = document.getElementById('installments-thead');
       const tbody = document.getElementById('installments-tbody');
       const tfoot = document.getElementById('installments-tfoot');
+      if (!thead || !tbody || !tfoot) return;
 
       thead.innerHTML = `
         <tr>
@@ -1291,6 +1295,7 @@
       const remBadge = document.getElementById('pay-selected-remaining');
       const submitBtn = document.getElementById('pay-submit-btn');
       const dateInput = document.getElementById('pay-date');
+      if (!select || !remBadge || !submitBtn) return;
       if (dateInput && !dateInput.value) dateInput.value = getTodayISO();
 
       const items = getRemainingDebtsByCategory(paymentCategory);
@@ -1428,7 +1433,7 @@
       lucide.createIcons();
     }
 
-    document.getElementById('payment-screen-form').addEventListener('submit', (e) => {
+    document.getElementById('payment-screen-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const refId = document.getElementById('pay-item-select').value;
       const amount = Number(document.getElementById('pay-amount').value) || 0;
@@ -1734,7 +1739,7 @@
       });
     }
 
-    document.getElementById('card-modal-form').addEventListener('submit', (e) => {
+    document.getElementById('card-modal-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const id = document.getElementById('cm-id').value;
       const name = document.getElementById('cm-name').value.trim();
