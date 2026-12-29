@@ -32,73 +32,32 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    /* Custom scrollbar for wide spreadsheet tables */
-    .custom-scrollbar::-webkit-scrollbar {
-      height: 8px;
-      width: 8px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: rgba(100, 116, 139, 0.35);
-      border-radius: 9999px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: rgba(100, 116, 139, 0.55);
-    }
-    /* Sticky column shadow */
-    .sticky-col-shadow {
-      box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.12);
-    }
-    .dark .sticky-col-shadow {
-      box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.45);
-    }
-    /* Inline number inputs */
+    .custom-scrollbar::-webkit-scrollbar { height: 8px; width: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+    .sticky-col-shadow { box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.12); }
+    .dark .sticky-col-shadow { box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.45); }
     .cell-input {
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      padding: 4px 6px;
-      width: 100%;
-      min-width: 88px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      transition: all 0.15s ease;
+      background: transparent; border: 1px solid transparent; border-radius: 6px;
+      padding: 4px 6px; width: 100%; min-width: 88px; text-align: right;
+      font-variant-numeric: tabular-nums; transition: all 0.15s ease;
     }
-    .cell-input:hover {
-      border-color: rgba(59, 130, 246, 0.35);
-      background: rgba(59, 130, 246, 0.04);
-    }
-    .cell-input:focus {
-      outline: none;
-      border-color: #3b82f6;
-      background: rgba(59, 130, 246, 0.08);
-    }
+    .cell-input:hover { border-color: rgba(59, 130, 246, 0.35); background: rgba(59, 130, 246, 0.04); }
+    .cell-input:focus { outline: none; border-color: #3b82f6; background: rgba(59, 130, 246, 0.08); }
     input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] {
-      -moz-appearance: textfield;
-    }
-    /* Smooth fade transition for tabs */
-    .tab-panel {
-      animation: fadeIn 0.22s ease-out;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    .tab-panel { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-200">
 
-  <!-- Toast / Notification Container (Replaces alert) -->
+  <!-- Toast / Notification Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Confirmation Modal (Replaces confirm) -->
+  <!-- Confirmation Modal -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
       <div class="flex items-start gap-3">
@@ -148,6 +107,65 @@
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeAddExpenseModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">İptal</button>
           <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">Gideri Ekle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Family Debt Modal (YENİ) -->
+  <div id="add-family-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Yeni Aile Borcu Ekle</h3>
+        <button onclick="closeAddFamilyModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="add-family-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Kişi Adı</label>
+          <input type="text" id="new-family-name" required placeholder="Örn: DAYIM, ENİŞTEM..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Adet / Taksit</label>
+            <input type="number" step="any" min="0" id="new-family-qty" required value="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Birim Tutar (TL)</label>
+            <input type="number" step="any" min="0" id="new-family-unit" required value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Verilen / Ödenen (TL)</label>
+          <input type="number" step="any" min="0" id="new-family-paid" required value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddFamilyModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">İptal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-purple-600 hover:bg-purple-700 text-white shadow-sm transition">Borç Ekle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Bank / Credit Column Modal (YENİ) -->
+  <div id="add-bank-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Yeni Kredi / Kart Sütunu Ekle</h3>
+        <button onclick="closeAddBankModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="add-bank-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Banka / Kart / Borç Adı</label>
+          <input type="text" id="new-bank-label" required placeholder="Örn: Ziraat Bankası, Akbank..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Eklendikten sonra tablo üzerinde istediğiniz aylara taksit tutarlarını yazabilirsiniz.</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddBankModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">İptal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">Sütunu Ekle</button>
         </div>
       </form>
     </div>
@@ -205,7 +223,6 @@
   <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 gap-3">
-        <!-- Brand -->
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
             <i data-lucide="wallet" class="w-5 h-5"></i>
@@ -215,13 +232,7 @@
             <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Kişisel Finans & Maliyet Yönetimi</p>
           </div>
         </div>
-
-        <!-- Actions -->
         <div class="flex items-center gap-2 shrink-0">
-          <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 transition" title="Excel uyumlu CSV olarak indir">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">Excel / CSV İndir</span>
-          </button>
           <button onclick="confirmResetData()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition" title="Orijinal Excel verilerine dön">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             <span class="hidden md:inline">Varsayılana Dön</span>
@@ -233,7 +244,6 @@
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
       <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto pb-2 -mb-px custom-scrollbar" role="tablist">
         <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-brand-600 text-white shadow-sm">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
@@ -259,121 +269,82 @@
     </div>
   </header>
 
-  <!-- Main Content -->
   <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
     <!-- ==================== TAB 1: GENEL BAKIŞ ==================== -->
     <section id="tab-dashboard" class="tab-panel space-y-6">
-      <!-- KPI Summary Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <!-- KPI 1 -->
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Toplam İnşaat Maliyeti</span>
-            <div class="p-2 rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
-              <i data-lucide="building-2" class="w-4 h-4"></i>
-            </div>
+            <div class="p-2 rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400"><i data-lucide="building-2" class="w-4 h-4"></i></div>
           </div>
           <div id="kpi-construction-total" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-3 tabular-nums">0 TL</div>
           <div class="flex items-center gap-1.5 mt-2 text-xs text-slate-500 dark:text-slate-400">
-            <span>Ödenen:</span>
-            <span id="kpi-construction-paid" class="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">0 TL</span>
+            <span>Ödenen:</span><span id="kpi-construction-paid" class="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">0 TL</span>
           </div>
         </div>
-
-        <!-- KPI 2 -->
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kalan İnşaat Borcu</span>
-            <div class="p-2 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
-              <i data-lucide="alert-circle" class="w-4 h-4"></i>
-            </div>
+            <div class="p-2 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400"><i data-lucide="alert-circle" class="w-4 h-4"></i></div>
           </div>
           <div id="kpi-construction-remaining" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-3 tabular-nums">0 TL</div>
           <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 mt-3 overflow-hidden">
             <div id="kpi-construction-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 90%"></div>
           </div>
         </div>
-
-        <!-- KPI 3 -->
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Aile Borçları Kalan</span>
-            <div class="p-2 rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-950/60 dark:text-purple-400">
-              <i data-lucide="users" class="w-4 h-4"></i>
-            </div>
+            <div class="p-2 rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-950/60 dark:text-purple-400"><i data-lucide="users" class="w-4 h-4"></i></div>
           </div>
           <div id="kpi-family-remaining" class="text-2xl font-extrabold text-purple-600 dark:text-purple-400 mt-3 tabular-nums">0 TL</div>
           <div class="flex items-center gap-1.5 mt-2 text-xs text-slate-500 dark:text-slate-400">
-            <span>Toplam Aile Borcu:</span>
-            <span id="kpi-family-total" class="font-semibold text-slate-700 dark:text-slate-300 tabular-nums">0 TL</span>
+            <span>Toplam Aile Borcu:</span><span id="kpi-family-total" class="font-semibold text-slate-700 dark:text-slate-300 tabular-nums">0 TL</span>
           </div>
         </div>
-
-        <!-- KPI 4 -->
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Toplam Taksit / Kredi</span>
-            <div class="p-2 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
-              <i data-lucide="credit-card" class="w-4 h-4"></i>
-            </div>
+            <div class="p-2 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400"><i data-lucide="credit-card" class="w-4 h-4"></i></div>
           </div>
           <div id="kpi-installments-total" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-3 tabular-nums">0 TL</div>
-          <div class="flex items-center gap-1.5 mt-2 text-xs text-slate-500 dark:text-slate-400">
-            <span>Aralık 2026 – Nisan 2028</span>
-          </div>
+          <div class="flex items-center gap-1.5 mt-2 text-xs text-slate-500 dark:text-slate-400"><span>Aralık 2026 – Nisan 2028</span></div>
         </div>
       </div>
 
-      <!-- Charts Row 1 -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Chart 1: Monthly Income vs Expense -->
         <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <h2 class="text-base font-bold text-slate-900 dark:text-white">Aylık Gelir vs Taksit Gideri</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Aralık 2026 – Nisan 2028 nakit akışı karşılaştırması</p>
-            </div>
+          <div class="mb-4">
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Aylık Gelir vs Taksit Gideri</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Aralık 2026 – Nisan 2028 nakit akışı karşılaştırması</p>
           </div>
-          <div class="relative h-72 sm:h-80 w-full">
-            <canvas id="chart-income-expense"></canvas>
-          </div>
+          <div class="relative h-72 sm:h-80 w-full"><canvas id="chart-income-expense"></canvas></div>
         </div>
-
-        <!-- Chart 2: Bank Distribution -->
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
           <div class="mb-4">
             <h2 class="text-base font-bold text-slate-900 dark:text-white">Banka / Kurum Dağılımı</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">Toplam taksit borçlarının payları</p>
           </div>
-          <div class="relative h-72 sm:h-80 w-full flex items-center justify-center">
-            <canvas id="chart-bank-doughnut"></canvas>
-          </div>
+          <div class="relative h-72 sm:h-80 w-full flex items-center justify-center"><canvas id="chart-bank-doughnut"></canvas></div>
         </div>
       </div>
 
-      <!-- Charts Row 2 + Açık Hesap Summary -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Chart 3: Remaining Construction & Family Debts -->
         <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
           <div class="mb-4">
             <h2 class="text-base font-bold text-slate-900 dark:text-white">Kalan İnşaat ve Aile Borçları</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">Ödenmesi gereken açık kalemlerin dağılımı</p>
           </div>
-          <div class="relative h-64 sm:h-72 w-full">
-            <canvas id="chart-remaining-debts"></canvas>
-          </div>
+          <div class="relative h-64 sm:h-72 w-full"><canvas id="chart-remaining-debts"></canvas></div>
         </div>
-
-        <!-- Açık Hesap Quick Summary -->
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
           <div class="mb-3">
             <h2 class="text-base font-bold text-slate-900 dark:text-white">Açık Hesap Özeti (Aylık Net)</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">Gelir − Taksit gideri (Açık / Fazla)</p>
           </div>
-          <div id="acik-hesap-summary-list" class="flex-1 overflow-y-auto custom-scrollbar max-h-72 space-y-2 pr-1">
-            <!-- Populated by JS -->
-          </div>
+          <div id="acik-hesap-summary-list" class="flex-1 overflow-y-auto custom-scrollbar max-h-72 space-y-2 pr-1"></div>
         </div>
       </div>
     </section>
@@ -381,7 +352,6 @@
     <!-- ==================== TAB: ÖDEME YAP ==================== -->
     <section id="tab-payment" class="tab-panel hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Payment Form Card -->
         <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
           <div class="flex items-center gap-3 mb-5">
             <div class="p-2.5 rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
@@ -394,37 +364,22 @@
           </div>
 
           <form id="payment-screen-form" class="space-y-4">
-            <!-- Category Selector -->
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1.5">Borç Kategorisi</label>
               <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="setPaymentCategory('construction')" id="pcat-construction" class="pcat-btn px-2.5 py-2.5 rounded-xl text-xs font-semibold border transition bg-emerald-600 text-white border-emerald-600 shadow-sm">
-                  İnşaat
-                </button>
-                <button type="button" onclick="setPaymentCategory('family')" id="pcat-family" class="pcat-btn px-2.5 py-2.5 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700">
-                  Aile Borcu
-                </button>
-                <button type="button" onclick="setPaymentCategory('installments')" id="pcat-installments" class="pcat-btn px-2.5 py-2.5 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700">
-                  Kredi / Taksit
-                </button>
+                <button type="button" onclick="setPaymentCategory('construction')" id="pcat-construction" class="pcat-btn px-2.5 py-2.5 rounded-xl text-xs font-semibold border transition bg-emerald-600 text-white border-emerald-600 shadow-sm">İnşaat</button>
+                <button type="button" onclick="setPaymentCategory('family')" id="pcat-family" class="pcat-btn px-2.5 py-2.5 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700">Aile Borcu</button>
+                <button type="button" onclick="setPaymentCategory('installments')" id="pcat-installments" class="pcat-btn px-2.5 py-2.5 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700">Kredi / Taksit</button>
               </div>
             </div>
-
-            <!-- Item Dropdown -->
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Ödenecek Kalem (Sadece Kalan Borçlar)</label>
-              <select id="pay-item-select" onchange="onPaymentItemChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <!-- Populated by JS -->
-              </select>
+              <select id="pay-item-select" onchange="onPaymentItemChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
             </div>
-
-            <!-- Remaining Box -->
             <div class="p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 flex items-center justify-between">
               <span class="text-xs font-semibold text-amber-800 dark:text-amber-300">Seçili Kalem Kalan Borç</span>
               <span id="pay-selected-remaining" class="text-base font-extrabold text-amber-700 dark:text-amber-400 tabular-nums">0 TL</span>
             </div>
-
-            <!-- Amount -->
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Ödeme Tutarı (TL)</label>
@@ -432,19 +387,14 @@
               </div>
               <input type="number" step="any" min="0.01" id="pay-amount" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
-
-            <!-- Date -->
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Ödeme Tarihi</label>
               <input type="date" id="pay-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
-
-            <!-- Note -->
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Açıklama / Not (Opsiyonel)</label>
               <input type="text" id="pay-note" placeholder="Örn: Nakit ödendi, banka havalesi..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
-
             <button type="submit" id="pay-submit-btn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md hover:shadow-lg transition">
               <i data-lucide="check-circle-2" class="w-4 h-4"></i>
               Ödemeyi Kaydet
@@ -452,7 +402,6 @@
           </form>
         </div>
 
-        <!-- Payment History Card -->
         <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden flex flex-col">
           <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -478,9 +427,7 @@
                   <th class="py-3 px-4 text-center">İşlem</th>
                 </tr>
               </thead>
-              <tbody id="payment-history-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70">
-                <!-- Populated by JS -->
-              </tbody>
+              <tbody id="payment-history-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
             </table>
           </div>
         </div>
@@ -489,7 +436,6 @@
 
     <!-- ==================== TAB 2: İNŞAAT & AİLE BORÇLARI ==================== -->
     <section id="tab-construction" class="tab-panel hidden space-y-6">
-      <!-- Sub-section A: İnşaat Maliyet Hesabı -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
@@ -501,20 +447,15 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Search -->
             <div class="relative">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
               <input type="text" id="construction-search" oninput="renderConstructionTable()" placeholder="Kalem ara..." class="pl-9 pr-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 w-44 sm:w-52" />
             </div>
-
-            <!-- Filters -->
             <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
               <button onclick="setConstructionFilter('all')" id="cf-all" class="cf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">Tümü</button>
               <button onclick="setConstructionFilter('remaining')" id="cf-remaining" class="cf-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">Kalan Borçlar</button>
               <button onclick="setConstructionFilter('paid')" id="cf-paid" class="cf-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">Ödenenler</button>
             </div>
-
-            <!-- Add button -->
             <button onclick="openAddExpenseModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">
               <i data-lucide="plus" class="w-4 h-4"></i>
               Yeni Gider
@@ -537,9 +478,7 @@
                 <th class="py-3 px-4 text-center">İşlem</th>
               </tr>
             </thead>
-            <tbody id="construction-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70">
-              <!-- Populated by JS -->
-            </tbody>
+            <tbody id="construction-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
             <tfoot class="bg-slate-100/80 dark:bg-slate-800/90 font-bold text-slate-900 dark:text-white border-t-2 border-slate-200 dark:border-slate-700">
               <tr>
                 <td colspan="4" class="py-3.5 px-4 text-right uppercase text-xs tracking-wider text-slate-600 dark:text-slate-300">Genel Toplam</td>
@@ -555,7 +494,7 @@
 
       <!-- Sub-section B: Aile Borçları -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <i data-lucide="users" class="w-5 h-5 text-purple-600 dark:text-purple-400"></i>
@@ -563,9 +502,15 @@
             </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Kişilere olan borçların güncel durumu ve ödeme takibi</p>
           </div>
-          <div class="text-right">
-            <div class="text-xs text-slate-500 dark:text-slate-400">Toplam Kalan</div>
-            <div id="family-header-remaining" class="text-lg font-extrabold text-purple-600 dark:text-purple-400 tabular-nums">0 TL</div>
+          <div class="flex items-center gap-4">
+            <div class="text-right">
+              <div class="text-xs text-slate-500 dark:text-slate-400">Toplam Kalan</div>
+              <div id="family-header-remaining" class="text-lg font-extrabold text-purple-600 dark:text-purple-400 tabular-nums">0 TL</div>
+            </div>
+            <button onclick="openAddFamilyModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-purple-600 hover:bg-purple-700 text-white shadow-sm transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Yeni Aile Borcu
+            </button>
           </div>
         </div>
         <div class="overflow-x-auto custom-scrollbar">
@@ -582,9 +527,7 @@
                 <th class="py-3 px-4 text-center">İşlem</th>
               </tr>
             </thead>
-            <tbody id="family-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70">
-              <!-- Populated by JS -->
-            </tbody>
+            <tbody id="family-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
             <tfoot class="bg-slate-100/80 dark:bg-slate-800/90 font-bold text-slate-900 dark:text-white border-t-2 border-slate-200 dark:border-slate-700">
               <tr>
                 <td colspan="3" class="py-3.5 px-4 text-right uppercase text-xs tracking-wider text-slate-600 dark:text-slate-300">Aile Borçları Toplamı</td>
@@ -608,7 +551,7 @@
               <i data-lucide="calendar-days" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
               Kredi & Taksit Takibi (Aylık Plan)
             </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Herhangi bir hücreye tıklayıp tutarları güncelleyebilirsiniz; toplamlar anında hesaplanır.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Herhangi bir hücreye tıklayıp tutarları güncelleyebilirsiniz; sütun başlıklarından banka ekleyip silebilirsiniz.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -619,28 +562,25 @@
               <button onclick="setYearFilter('2027')" id="yf-2027" class="yf-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">2027</button>
               <button onclick="setYearFilter('2028')" id="yf-2028" class="yf-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">2028</button>
             </div>
+            <button onclick="openAddBankModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Yeni Kredi / Kart Ekle
+            </button>
           </div>
         </div>
 
         <div class="overflow-x-auto custom-scrollbar">
           <table class="w-full text-xs sm:text-sm text-left border-collapse">
-            <thead id="installments-thead" class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
-              <!-- Populated by JS -->
-            </thead>
-            <tbody id="installments-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70">
-              <!-- Populated by JS -->
-            </tbody>
-            <tfoot id="installments-tfoot" class="bg-slate-100/90 dark:bg-slate-800/95 font-bold text-slate-900 dark:text-white border-t-2 border-slate-300 dark:border-slate-700">
-              <!-- Populated by JS -->
-            </tfoot>
+            <thead id="installments-thead" class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800"></thead>
+            <tbody id="installments-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
+            <tfoot id="installments-tfoot" class="bg-slate-100/90 dark:bg-slate-800/95 font-bold text-slate-900 dark:text-white border-t-2 border-slate-300 dark:border-slate-700"></tfoot>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: ANALİZ & SİMÜLATÖR (NE ZAMAN BİTER?) ==================== -->
+    <!-- ==================== TAB 4: ANALİZ & SİMÜLATÖR ==================== -->
     <section id="tab-analysis" class="tab-panel hidden space-y-6">
-      <!-- 1. Payoff Countdown & Overall Progress -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
           <div class="flex items-center gap-3">
@@ -652,14 +592,11 @@
               <p class="text-xs text-slate-500 dark:text-slate-400">İnşaat, aile ve taksit borçlarınızın toplu ilerleme ve sıfırlanma projeksiyonu</p>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60">
-              Başlangıç: Aralık 2026
-            </span>
-          </div>
+          <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60">
+            Başlangıç: Aralık 2026
+          </span>
         </div>
 
-        <!-- KPI Row -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
           <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Taksitlerin Bitiş / Rahatlama Ayı</div>
@@ -683,7 +620,6 @@
           </div>
         </div>
 
-        <!-- Overall Progress Bar -->
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
             <span class="font-semibold text-slate-700 dark:text-slate-200">Genel Borç Ödeme İlerlemesi (İnşaat + Aile + Taksit Geçmişi)</span>
@@ -700,7 +636,6 @@
         </div>
       </div>
 
-      <!-- 2. Early Payoff / Lump Sum Simulator -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
           <div class="flex items-center gap-3 mb-4">
@@ -724,7 +659,6 @@
                 <button type="button" onclick="setSimPreset(100000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950/60 dark:text-slate-300 transition">100.000 TL</button>
               </div>
             </div>
-
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1.5">Ödeme Stratejisi</label>
               <div class="space-y-2">
@@ -754,13 +688,11 @@
           </div>
         </div>
 
-        <!-- Simulation Results -->
         <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h3 class="text-base font-bold text-slate-900 dark:text-white">Simülasyon Sonucu</h3>
             <span id="sim-strategy-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">En Yüksek Aylık Taksit</span>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
             <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
               <div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Aylık Rahatlama</div>
@@ -775,25 +707,17 @@
               <div id="sim-months-saved" class="text-lg font-extrabold text-amber-700 dark:text-amber-400 mt-1 tabular-nums">0 Ay</div>
             </div>
           </div>
-
           <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">Önerilen Ödeme Dağılımı</div>
-          <div id="sim-recommendations" class="flex-1 space-y-2 overflow-y-auto custom-scrollbar max-h-60 pr-1">
-            <!-- Populated by JS -->
-          </div>
+          <div id="sim-recommendations" class="flex-1 space-y-2 overflow-y-auto custom-scrollbar max-h-60 pr-1"></div>
         </div>
       </div>
 
-      <!-- 3. Monthly Cash Flow & Cumulative Projection -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Aylık Nakit Akışı & Kümülatif Birikim Projeksiyonu</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400">Maaş (Benim + Eşimin) − Taksit gideri ve ay ay biriken kümülatif nakit/açık durumu</p>
         </div>
-
-        <div class="relative h-72 sm:h-80 w-full">
-          <canvas id="chart-projection"></canvas>
-        </div>
-
+        <div class="relative h-72 sm:h-80 w-full"><canvas id="chart-projection"></canvas></div>
         <div class="overflow-x-auto custom-scrollbar rounded-xl border border-slate-200 dark:border-slate-800">
           <table class="w-full text-xs sm:text-sm text-left">
             <thead class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
@@ -806,9 +730,7 @@
                 <th class="py-3 px-4 text-center">Durum</th>
               </tr>
             </thead>
-            <tbody id="projection-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70">
-              <!-- Populated by JS -->
-            </tbody>
+            <tbody id="projection-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
           </table>
         </div>
       </div>
@@ -816,7 +738,6 @@
 
   </main>
 
-  <!-- Footer -->
   <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-8">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
       <span>Tüm değişiklikler tarayıcınızda (<strong class="font-semibold text-slate-700 dark:text-slate-300">localStorage</strong>) otomatik olarak kaydedilir.</span>
@@ -825,7 +746,6 @@
   </footer>
 
   <script>
-    // ==================== DEFAULT EXCEL DATA ====================
     const STORAGE_KEY = 'borc_insaat_takip_data_v1';
 
     const DEFAULT_CONSTRUCTION = [
@@ -858,7 +778,7 @@
       { id: 102, name: 'AMCAM', qty: 20, unit: 5880, paid: 0 }
     ];
 
-    const BANK_COLUMNS = [
+    const DEFAULT_BANK_COLUMNS = [
       { key: 'mehmet', label: 'Mehmet' },
       { key: 'halkKK', label: 'Halk Bankası KK' },
       { key: 'halk', label: 'Halk Bankası' },
@@ -893,52 +813,23 @@
       { year: 2028, month: 'Nisan', mehmet: 0, halkKK: 0, halk: 0, vakif: 0, yapiKK: 1997, yapi: 0, qnb: 0, halkMelek: 0, halkKKMelek: 0, yas46: 0, hadi: 0, isBank: 0, mySalary: 103680, spouseSalary: 46000 }
     ];
 
-    // ==================== STATE ====================
-    let state = {
-      construction: [],
-      family: [],
-      installments: [],
-      paymentHistory: []
-    };
+    let state = { construction: [], family: [], bankColumns: [], installments: [], paymentHistory: [] };
     let constructionFilter = 'all';
     let yearFilter = 'all';
     let paymentCategory = 'construction';
     let activeModalPayment = null;
     let charts = {};
 
-    // ==================== HELPERS ====================
-    const fmt = (val, decimals = 0) => {
-      const num = Number(val) || 0;
-      return new Intl.NumberFormat('tr-TR', {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals
-      }).format(num) + ' TL';
-    };
-
-    const fmtSmart = (val) => {
-      const num = Number(val) || 0;
-      const hasDecimals = Math.abs(num - Math.round(num)) > 0.001;
-      return fmt(num, hasDecimals ? 2 : 0);
-    };
-
-    const getRowTotal = (item) => {
-      if (item.totalOverride !== null && item.totalOverride !== undefined) {
-        return Number(item.totalOverride);
-      }
-      return (Number(item.qty) || 0) * (Number(item.unit) || 0);
-    };
-
-    const getMonthExpense = (row) => {
-      return BANK_COLUMNS.reduce((sum, col) => sum + (Number(row[col.key]) || 0), 0);
-    };
-
-    const getMonthIncome = (row) => {
-      return (Number(row.mySalary) || 0) + (Number(row.spouseSalary) || 0);
-    };
+    const fmt = (val, decimals = 0) => new Intl.NumberFormat('tr-TR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(Number(val) || 0) + ' TL';
+    const fmtSmart = (val) => { const n = Number(val) || 0; return fmt(n, Math.abs(n - Math.round(n)) > 0.001 ? 2 : 0); };
+    const getRowTotal = (item) => (item.totalOverride !== null && item.totalOverride !== undefined) ? Number(item.totalOverride) : (Number(item.qty) || 0) * (Number(item.unit) || 0);
+    const getMonthExpense = (row) => state.bankColumns.reduce((sum, col) => sum + (Number(row[col.key]) || 0), 0);
+    const getMonthIncome = (row) => (Number(row.mySalary) || 0) + (Number(row.spouseSalary) || 0);
 
     const cloneDefaultData = () => ({
       construction: JSON.parse(JSON.stringify(DEFAULT_CONSTRUCTION)),
       family: JSON.parse(JSON.stringify(DEFAULT_FAMILY)),
+      bankColumns: JSON.parse(JSON.stringify(DEFAULT_BANK_COLUMNS)),
       installments: JSON.parse(JSON.stringify(DEFAULT_INSTALLMENTS)),
       paymentHistory: []
     });
@@ -950,41 +841,27 @@
           const parsed = JSON.parse(saved);
           if (parsed && Array.isArray(parsed.construction) && Array.isArray(parsed.family) && Array.isArray(parsed.installments)) {
             if (!Array.isArray(parsed.paymentHistory)) parsed.paymentHistory = [];
+            if (!Array.isArray(parsed.bankColumns)) parsed.bankColumns = JSON.parse(JSON.stringify(DEFAULT_BANK_COLUMNS));
             state = parsed;
             return;
           }
         }
-      } catch (e) {
-        console.warn('localStorage okuma hatası:', e);
-      }
+      } catch (e) { console.warn('localStorage okuma hatası:', e); }
       state = cloneDefaultData();
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('localStorage kayıt hatası:', e);
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.warn('localStorage kayıt hatası:', e); }
     }
 
-    // ==================== TOAST & MODAL ====================
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
-      const colors = {
-        success: 'bg-emerald-600 text-white',
-        info: 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900',
-        warning: 'bg-amber-600 text-white'
-      };
+      const colors = { success: 'bg-emerald-600 text-white', info: 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900', warning: 'bg-amber-600 text-white' };
       toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300`;
       toast.innerHTML = `<span>${message}</span>`;
       container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(8px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 2600);
+      setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(8px)'; setTimeout(() => toast.remove(), 300); }, 2600);
     }
 
     let confirmCallback = null;
@@ -993,118 +870,81 @@
       document.getElementById('confirm-message').textContent = message;
       confirmCallback = onConfirm;
       const modal = document.getElementById('confirm-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
     }
-
-    document.getElementById('confirm-cancel').addEventListener('click', () => {
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    document.getElementById('confirm-cancel')?.addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      document.getElementById('confirm-modal').classList.remove('flex');
       confirmCallback = null;
     });
-
-    document.getElementById('confirm-ok').addEventListener('click', () => {
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    document.getElementById('confirm-ok')?.addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      document.getElementById('confirm-modal').classList.remove('flex');
       if (confirmCallback) confirmCallback();
       confirmCallback = null;
     });
 
     function confirmResetData() {
-      openConfirm(
-        'Varsayılana Dön',
-        'Tüm düzenlemeleriniz silinecek ve orijinal borçlar.xlsx verileri geri yüklenecek. Devam edilsin mi?',
-        () => {
-          state = cloneDefaultData();
-          saveState();
-          renderAll();
-          showToast('Orijinal Excel verileri geri yüklendi.', 'info');
-        }
-      );
+      openConfirm('Varsayılana Dön', 'Tüm düzenlemeleriniz silinecek ve orijinal borçlar.xlsx verileri geri yüklenecek. Devam edilsin mi?', () => {
+        state = cloneDefaultData(); saveState(); renderAll(); showToast('Orijinal Excel verileri geri yüklendi.', 'info');
+      });
     }
 
-    // ==================== THEME ====================
     function toggleTheme() {
-      const html = document.documentElement;
-      const isDark = html.classList.toggle('dark');
+      const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('borc_theme', isDark ? 'dark' : 'light');
       renderCharts();
     }
-
     function initTheme() {
       const saved = localStorage.getItem('borc_theme');
-      if (saved === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else if (saved === 'light') {
-        document.documentElement.classList.remove('dark');
-      }
+      if (saved === 'dark') document.documentElement.classList.add('dark');
+      else if (saved === 'light') document.documentElement.classList.remove('dark');
     }
 
-    // ==================== TABS ====================
     function switchTab(tabId) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
-
+      document.getElementById(`tab-${tabId}`)?.classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('bg-brand-600', 'bg-emerald-600', 'text-white', 'shadow-sm');
+        btn.classList.remove('bg-brand-600', 'bg-emerald-600', 'bg-indigo-600', 'text-white', 'shadow-sm');
         btn.classList.add('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
       });
       const activeBtn = document.getElementById(`tab-btn-${tabId}`);
-      activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
-      const activeColor = tabId === 'payment' ? 'bg-emerald-600' : (tabId === 'analysis' ? 'bg-indigo-600' : 'bg-brand-600');
-      activeBtn.classList.add(activeColor, 'text-white', 'shadow-sm');
-
-      if (tabId === 'dashboard') {
-        renderCharts();
-      } else if (tabId === 'payment') {
-        renderPaymentScreen();
-      } else if (tabId === 'analysis') {
-        renderAnalysisTab();
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+        const activeColor = tabId === 'payment' ? 'bg-emerald-600' : (tabId === 'analysis' ? 'bg-indigo-600' : 'bg-brand-600');
+        activeBtn.classList.add(activeColor, 'text-white', 'shadow-sm');
       }
+      if (tabId === 'dashboard') renderCharts();
+      else if (tabId === 'payment') renderPaymentScreen();
+      else if (tabId === 'analysis') renderAnalysisTab();
       lucide.createIcons();
     }
 
-    // ==================== RENDER: DASHBOARD ====================
     function renderDashboard() {
       const cTotal = state.construction.reduce((s, x) => s + getRowTotal(x), 0);
       const cPaid = state.construction.reduce((s, x) => s + (Number(x.paid) || 0), 0);
       const cRem = Math.max(0, cTotal - cPaid);
-
       const fTotal = state.family.reduce((s, x) => s + (Number(x.qty) || 0) * (Number(x.unit) || 0), 0);
       const fPaid = state.family.reduce((s, x) => s + (Number(x.paid) || 0), 0);
       const fRem = Math.max(0, fTotal - fPaid);
-
       const instTotal = state.installments.reduce((s, row) => s + getMonthExpense(row), 0);
 
       document.getElementById('kpi-construction-total').textContent = fmtSmart(cTotal);
       document.getElementById('kpi-construction-paid').textContent = fmtSmart(cPaid);
       document.getElementById('kpi-construction-remaining').textContent = fmtSmart(cRem);
-      const pct = cTotal > 0 ? Math.min(100, (cPaid / cTotal) * 100) : 0;
-      document.getElementById('kpi-construction-bar').style.width = `${pct.toFixed(1)}%`;
-
+      document.getElementById('kpi-construction-bar').style.width = `${(cTotal > 0 ? Math.min(100, (cPaid / cTotal) * 100) : 0).toFixed(1)}%`;
       document.getElementById('kpi-family-remaining').textContent = fmtSmart(fRem);
       document.getElementById('kpi-family-total').textContent = fmtSmart(fTotal);
       document.getElementById('kpi-installments-total').textContent = fmtSmart(instTotal);
 
-      // Açık Hesap summary list
-      const listEl = document.getElementById('acik-hesap-summary-list');
-      listEl.innerHTML = state.installments.map(row => {
-        const exp = getMonthExpense(row);
-        const inc = getMonthIncome(row);
-        const net = inc - exp;
+      document.getElementById('acik-hesap-summary-list').innerHTML = state.installments.map(row => {
+        const net = getMonthIncome(row) - getMonthExpense(row);
         const isNeg = net < 0;
-        return `
-          <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${isNeg ? 'bg-rose-50/70 border-rose-200 dark:bg-rose-950/30 dark:border-rose-900/50' : 'bg-emerald-50/70 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900/50'}">
-            <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">${row.month} ${row.year}</span>
-            <span class="text-xs font-bold tabular-nums ${isNeg ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">
-              ${isNeg ? '' : '+'}${fmtSmart(net)}
-            </span>
-          </div>
-        `;
+        return `<div class="flex items-center justify-between px-3 py-2 rounded-xl border ${isNeg ? 'bg-rose-50/70 border-rose-200 dark:bg-rose-950/30 dark:border-rose-900/50' : 'bg-emerald-50/70 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900/50'}">
+          <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">${row.month} ${row.year}</span>
+          <span class="text-xs font-bold tabular-nums ${isNeg ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${isNeg ? '' : '+'}${fmtSmart(net)}</span>
+        </div>`;
       }).join('');
-
       renderCharts();
     }
 
@@ -1113,237 +953,102 @@
       const textColor = isDark ? '#cbd5e1' : '#475569';
       const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.25)';
 
-      // Chart 1: Income vs Expense
       const ctx1 = document.getElementById('chart-income-expense');
       if (ctx1) {
         if (charts.incomeExpense) charts.incomeExpense.destroy();
-        const labels = state.installments.map(r => `${r.month.slice(0, 3)} ${String(r.year).slice(2)}`);
-        const incomeData = state.installments.map(r => getMonthIncome(r));
-        const expenseData = state.installments.map(r => getMonthExpense(r));
-
         charts.incomeExpense = new Chart(ctx1, {
           type: 'bar',
           data: {
-            labels,
+            labels: state.installments.map(r => `${r.month.slice(0, 3)} ${String(r.year).slice(2)}`),
             datasets: [
-              {
-                label: 'Toplam Maaş (Gelir)',
-                data: incomeData,
-                backgroundColor: 'rgba(16, 185, 129, 0.78)',
-                borderRadius: 6,
-                order: 2
-              },
-              {
-                label: 'Aylık Taksit (Gider)',
-                data: expenseData,
-                type: 'line',
-                borderColor: '#f43f5e',
-                backgroundColor: 'rgba(244, 63, 94, 0.15)',
-                borderWidth: 2.5,
-                pointRadius: 3.5,
-                tension: 0.3,
-                fill: true,
-                order: 1
-              }
+              { label: 'Toplam Maaş (Gelir)', data: state.installments.map(r => getMonthIncome(r)), backgroundColor: 'rgba(16, 185, 129, 0.78)', borderRadius: 6, order: 2 },
+              { label: 'Aylık Taksit (Gider)', data: state.installments.map(r => getMonthExpense(r)), type: 'line', borderColor: '#f43f5e', backgroundColor: 'rgba(244, 63, 94, 0.15)', borderWidth: 2.5, pointRadius: 3.5, tension: 0.3, fill: true, order: 1 }
             ]
           },
           options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: { labels: { color: textColor, font: { family: 'Inter', size: 12 } } },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => `${ctx.dataset.label}: ${fmtSmart(ctx.raw)}`
-                }
-              }
-            },
-            scales: {
-              x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } },
-              y: {
-                ticks: {
-                  color: textColor,
-                  callback: (v) => (v >= 1000 ? (v / 1000) + 'k' : v)
-                },
-                grid: { color: gridColor }
-              }
-            }
+            responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: textColor, font: { family: 'Inter', size: 12 } } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmtSmart(c.raw)}` } } },
+            scales: { x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } }, y: { ticks: { color: textColor, callback: v => v >= 1000 ? (v / 1000) + 'k' : v }, grid: { color: gridColor } } }
           }
         });
       }
 
-      // Chart 2: Bank Distribution Doughnut
       const ctx2 = document.getElementById('chart-bank-doughnut');
       if (ctx2) {
         if (charts.bankDoughnut) charts.bankDoughnut.destroy();
-        const bankTotals = BANK_COLUMNS.map(col => ({
-          label: col.label,
-          total: state.installments.reduce((s, r) => s + (Number(r[col.key]) || 0), 0)
-        })).filter(b => b.total > 0).sort((a, b) => b.total - a.total);
-
-        const palette = [
-          '#2563eb', '#7c3aed', '#0ea5e9', '#10b981', '#f59e0b',
-          '#f43f5e', '#ec4899', '#14b8a6', '#6366f1', '#84cc16', '#f97316', '#64748b'
-        ];
-
+        const bankTotals = state.bankColumns.map(col => ({ label: col.label, total: state.installments.reduce((s, r) => s + (Number(r[col.key]) || 0), 0) })).filter(b => b.total > 0).sort((a, b) => b.total - a.total);
+        const palette = ['#2563eb', '#7c3aed', '#0ea5e9', '#10b981', '#f59e0b', '#f43f5e', '#ec4899', '#14b8a6', '#6366f1', '#84cc16', '#f97316', '#64748b'];
         charts.bankDoughnut = new Chart(ctx2, {
           type: 'doughnut',
-          data: {
-            labels: bankTotals.map(b => b.label),
-            datasets: [{
-              data: bankTotals.map(b => b.total),
-              backgroundColor: palette.slice(0, bankTotals.length),
-              borderWidth: isDark ? 2 : 1,
-              borderColor: isDark ? '#0f172a' : '#ffffff'
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '62%',
-            plugins: {
-              legend: {
-                position: 'bottom',
-                labels: { color: textColor, boxWidth: 10, font: { size: 10 } }
-              },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => `${ctx.label}: ${fmtSmart(ctx.raw)}`
-                }
-              }
-            }
-          }
+          data: { labels: bankTotals.map(b => b.label), datasets: [{ data: bankTotals.map(b => b.total), backgroundColor: palette.slice(0, bankTotals.length), borderWidth: isDark ? 2 : 1, borderColor: isDark ? '#0f172a' : '#ffffff' }] },
+          options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: c => `${c.label}: ${fmtSmart(c.raw)}` } } } }
         });
       }
 
-      // Chart 3: Remaining Construction & Family Debts (Horizontal Bar)
       const ctx3 = document.getElementById('chart-remaining-debts');
       if (ctx3) {
         if (charts.remainingDebts) charts.remainingDebts.destroy();
         const remItems = [
-          ...state.construction
-            .map(x => ({ label: x.name, rem: Math.max(0, getRowTotal(x) - (Number(x.paid) || 0)), type: 'construction' }))
-            .filter(x => x.rem > 0),
-          ...state.family
-            .map(x => ({ label: `${x.name} (Aile)`, rem: Math.max(0, (Number(x.qty) || 0) * (Number(x.unit) || 0) - (Number(x.paid) || 0)), type: 'family' }))
-            .filter(x => x.rem > 0)
+          ...state.construction.map(x => ({ label: x.name, rem: Math.max(0, getRowTotal(x) - (Number(x.paid) || 0)), type: 'construction' })).filter(x => x.rem > 0),
+          ...state.family.map(x => ({ label: `${x.name} (Aile)`, rem: Math.max(0, (Number(x.qty) || 0) * (Number(x.unit) || 0) - (Number(x.paid) || 0)), type: 'family' })).filter(x => x.rem > 0)
         ].sort((a, b) => b.rem - a.rem);
-
         charts.remainingDebts = new Chart(ctx3, {
           type: 'bar',
-          data: {
-            labels: remItems.map(i => i.label),
-            datasets: [{
-              label: 'Kalan Borç',
-              data: remItems.map(i => i.rem),
-              backgroundColor: remItems.map(i => i.type === 'family' ? 'rgba(147, 51, 234, 0.8)' : 'rgba(245, 158, 11, 0.85)'),
-              borderRadius: 6
-            }]
-          },
+          data: { labels: remItems.map(i => i.label), datasets: [{ label: 'Kalan Borç', data: remItems.map(i => i.rem), backgroundColor: remItems.map(i => i.type === 'family' ? 'rgba(147, 51, 234, 0.8)' : 'rgba(245, 158, 11, 0.85)'), borderRadius: 6 }] },
           options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => `Kalan: ${fmtSmart(ctx.raw)}`
-                }
-              }
-            },
-            scales: {
-              x: {
-                ticks: { color: textColor, callback: (v) => (v >= 1000 ? (v / 1000) + 'k' : v) },
-                grid: { color: gridColor }
-              },
-              y: {
-                ticks: { color: textColor, font: { size: 11 } },
-                grid: { display: false }
-              }
-            }
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `Kalan: ${fmtSmart(c.raw)}` } } },
+            scales: { x: { ticks: { color: textColor, callback: v => v >= 1000 ? (v / 1000) + 'k' : v }, grid: { color: gridColor } }, y: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } } }
           }
         });
       }
     }
 
-    // ==================== RENDER: CONSTRUCTION & FAMILY ====================
     function setConstructionFilter(f) {
       constructionFilter = f;
-      document.querySelectorAll('.cf-btn').forEach(b => {
-        b.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
-        b.classList.add('text-slate-600', 'dark:text-slate-400');
-      });
+      document.querySelectorAll('.cf-btn').forEach(b => { b.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm'); b.classList.add('text-slate-600', 'dark:text-slate-400'); });
       const active = document.getElementById(`cf-${f}`);
-      active.classList.remove('text-slate-600', 'dark:text-slate-400');
-      active.classList.add('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+      active?.classList.remove('text-slate-600', 'dark:text-slate-400');
+      active?.classList.add('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
       renderConstructionTable();
     }
 
     function statusBadge(rem, paid) {
-      if (rem <= 0) {
-        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Ödendi</span>`;
-      }
-      if (paid > 0) {
-        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">Kısmi</span>`;
-      }
+      if (rem <= 0) return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Ödendi</span>`;
+      if (paid > 0) return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">Kısmi</span>`;
       return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">Ödenmedi</span>`;
     }
 
     function renderConstructionTable() {
-      const q = (document.getElementById('construction-search').value || '').toLowerCase().trim();
+      const q = (document.getElementById('construction-search')?.value || '').toLowerCase().trim();
       const tbody = document.getElementById('construction-tbody');
-
+      if (!tbody) return;
       let totalSum = 0, paidSum = 0, remSum = 0;
-
       const filtered = state.construction.filter(item => {
-        const total = getRowTotal(item);
-        const paid = Number(item.paid) || 0;
-        const rem = Math.max(0, total - paid);
+        const rem = Math.max(0, getRowTotal(item) - (Number(item.paid) || 0));
         if (q && !item.name.toLowerCase().includes(q)) return false;
         if (constructionFilter === 'remaining' && rem <= 0) return false;
         if (constructionFilter === 'paid' && rem > 0) return false;
         return true;
       });
-
-      // Totals always reflect all construction items so grand total matches 1.002.550 TL
-      state.construction.forEach(item => {
-        const t = getRowTotal(item);
-        const p = Number(item.paid) || 0;
-        totalSum += t;
-        paidSum += p;
-        remSum += Math.max(0, t - p);
-      });
-
+      state.construction.forEach(item => { const t = getRowTotal(item), p = Number(item.paid) || 0; totalSum += t; paidSum += p; remSum += Math.max(0, t - p); });
       tbody.innerHTML = filtered.map((item, idx) => {
-        const total = getRowTotal(item);
-        const paid = Number(item.paid) || 0;
-        const rem = Math.max(0, total - paid);
-        return `
-          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
-            <td class="py-2.5 px-4 text-slate-400 text-xs">${idx + 1}</td>
-            <td class="py-2.5 px-4 font-medium text-slate-900 dark:text-white">${item.name}</td>
-            <td class="py-2.5 px-4 text-right tabular-nums text-slate-600 dark:text-slate-300">${item.qty}</td>
-            <td class="py-2.5 px-4 text-right tabular-nums text-slate-600 dark:text-slate-300">${fmtSmart(item.unit)}</td>
-            <td class="py-2.5 px-4 text-right tabular-nums font-semibold text-slate-900 dark:text-white">${fmtSmart(total)}</td>
-            <td class="py-2.5 px-4 text-right">
-              <input type="number" step="any" min="0" value="${paid}" onchange="updateConstructionPaid(${item.id}, this.value)" class="cell-input font-semibold text-emerald-600 dark:text-emerald-400 bg-slate-50/70 dark:bg-slate-800/60 border-slate-200/70 dark:border-slate-700/70" />
-            </td>
-            <td class="py-2.5 px-4 text-right tabular-nums font-semibold ${rem > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400'}">${fmtSmart(rem)}</td>
-            <td class="py-2.5 px-4 text-center">${statusBadge(rem, paid)}</td>
-            <td class="py-2.5 px-4 text-center">
-              <div class="inline-flex items-center gap-1">
-                ${rem > 0 ? `<button onclick="openPaymentModal('construction', ${item.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 transition" title="Ödeme Yap">Öde</button>` : ''}
-                <button onclick="deleteConstruction(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Sil">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
+        const total = getRowTotal(item), paid = Number(item.paid) || 0, rem = Math.max(0, total - paid);
+        return `<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+          <td class="py-2.5 px-4 text-slate-400 text-xs">${idx + 1}</td>
+          <td class="py-2.5 px-4 font-medium text-slate-900 dark:text-white">${item.name}</td>
+          <td class="py-2.5 px-4 text-right tabular-nums text-slate-600 dark:text-slate-300">${item.qty}</td>
+          <td class="py-2.5 px-4 text-right tabular-nums text-slate-600 dark:text-slate-300">${fmtSmart(item.unit)}</td>
+          <td class="py-2.5 px-4 text-right tabular-nums font-semibold text-slate-900 dark:text-white">${fmtSmart(total)}</td>
+          <td class="py-2.5 px-4 text-right"><input type="number" step="any" min="0" value="${paid}" onchange="updateConstructionPaid(${item.id}, this.value)" class="cell-input font-semibold text-emerald-600 dark:text-emerald-400 bg-slate-50/70 dark:bg-slate-800/60 border-slate-200/70 dark:border-slate-700/70" /></td>
+          <td class="py-2.5 px-4 text-right tabular-nums font-semibold ${rem > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400'}">${fmtSmart(rem)}</td>
+          <td class="py-2.5 px-4 text-center">${statusBadge(rem, paid)}</td>
+          <td class="py-2.5 px-4 text-center"><div class="inline-flex items-center gap-1">
+            ${rem > 0 ? `<button onclick="openPaymentModal('construction', ${item.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 transition">Öde</button>` : ''}
+            <button onclick="deleteConstruction(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Sil"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div></td>
+        </tr>`;
       }).join('');
-
       document.getElementById('ct-foot-total').textContent = fmtSmart(totalSum);
       document.getElementById('ct-foot-paid').textContent = fmtSmart(paidSum);
       document.getElementById('ct-foot-remaining').textContent = fmtSmart(remSum);
@@ -1354,266 +1059,197 @@
       const item = state.construction.find(x => x.id === id);
       if (!item) return;
       item.paid = Math.max(0, Number(val) || 0);
-      saveState();
-      renderConstructionTable();
-      renderDashboard();
-      showToast(`${item.name} ödeme tutarı güncellendi.`);
+      saveState(); renderConstructionTable(); renderDashboard(); showToast(`${item.name} ödeme tutarı güncellendi.`);
     }
-
-    function payFullConstruction(id) {
-      const item = state.construction.find(x => x.id === id);
-      if (!item) return;
-      item.paid = getRowTotal(item);
-      saveState();
-      renderConstructionTable();
-      renderDashboard();
-      showToast(`${item.name} ödendi olarak işaretlendi.`);
-    }
-
     function deleteConstruction(id) {
       const item = state.construction.find(x => x.id === id);
       if (!item) return;
       openConfirm('Kalemi Sil', `"${item.name}" kalemini silmek istediğinize emin misiniz?`, () => {
         state.construction = state.construction.filter(x => x.id !== id);
-        saveState();
-        renderConstructionTable();
-        renderDashboard();
-        showToast('Gider kalemi silindi.', 'info');
+        saveState(); renderAll(); showToast('Gider kalemi silindi.', 'info');
       });
     }
-
-    function openAddExpenseModal() {
-      const m = document.getElementById('add-expense-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      document.getElementById('new-item-name').focus();
-    }
-
-    function closeAddExpenseModal() {
-      const m = document.getElementById('add-expense-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-      document.getElementById('add-expense-form').reset();
-    }
-
-    document.getElementById('add-expense-form').addEventListener('submit', (e) => {
+    function openAddExpenseModal() { document.getElementById('add-expense-modal').classList.remove('hidden'); document.getElementById('add-expense-modal').classList.add('flex'); document.getElementById('new-item-name').focus(); }
+    function closeAddExpenseModal() { document.getElementById('add-expense-modal').classList.add('hidden'); document.getElementById('add-expense-modal').classList.remove('flex'); document.getElementById('add-expense-form').reset(); }
+    document.getElementById('add-expense-form')?.addEventListener('submit', e => {
       e.preventDefault();
       const name = document.getElementById('new-item-name').value.trim();
       const qty = Number(document.getElementById('new-item-qty').value) || 0;
       const unit = Number(document.getElementById('new-item-unit').value) || 0;
       const paid = Number(document.getElementById('new-item-paid').value) || 0;
       if (!name) return;
-
       const maxId = state.construction.reduce((m, x) => Math.max(m, x.id), 0);
       state.construction.push({ id: maxId + 1, name, qty, unit, totalOverride: null, paid });
-      saveState();
-      closeAddExpenseModal();
-      renderConstructionTable();
-      renderDashboard();
-      showToast('Yeni inşaat gideri eklendi.');
+      saveState(); closeAddExpenseModal(); renderAll(); showToast('Yeni inşaat gideri eklendi.');
     });
 
+    // ==================== FAMILY DEBTS (EKLE / SİL EKLENDİ) ====================
     function renderFamilyTable() {
       const tbody = document.getElementById('family-tbody');
+      if (!tbody) return;
       let totalSum = 0, paidSum = 0, remSum = 0;
-
       tbody.innerHTML = state.family.map(item => {
-        const total = (Number(item.qty) || 0) * (Number(item.unit) || 0);
-        const paid = Number(item.paid) || 0;
-        const rem = Math.max(0, total - paid);
-        totalSum += total;
-        paidSum += paid;
-        remSum += rem;
-        return `
-          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 font-bold text-slate-900 dark:text-white">${item.name}</td>
-            <td class="py-3 px-4 text-right tabular-nums text-slate-600 dark:text-slate-300">${item.qty}</td>
-            <td class="py-3 px-4 text-right tabular-nums text-slate-600 dark:text-slate-300">${fmtSmart(item.unit)}</td>
-            <td class="py-3 px-4 text-right tabular-nums font-semibold text-slate-900 dark:text-white">${fmtSmart(total)}</td>
-            <td class="py-3 px-4 text-right">
-              <input type="number" step="any" min="0" value="${paid}" onchange="updateFamilyPaid(${item.id}, this.value)" class="cell-input font-semibold text-emerald-600 dark:text-emerald-400 bg-slate-50/70 dark:bg-slate-800/60 border-slate-200/70 dark:border-slate-700/70" />
-            </td>
-            <td class="py-3 px-4 text-right tabular-nums font-semibold ${rem > 0 ? 'text-purple-600 dark:text-purple-400' : 'text-slate-400'}">${fmtSmart(rem)}</td>
-            <td class="py-3 px-4 text-center">${statusBadge(rem, paid)}</td>
-            <td class="py-3 px-4 text-center">
-              ${rem > 0 ? `<button onclick="openPaymentModal('family', ${item.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 transition">Öde</button>` : '<span class="text-xs text-slate-400">—</span>'}
-            </td>
-          </tr>
-        `;
+        const total = (Number(item.qty) || 0) * (Number(item.unit) || 0), paid = Number(item.paid) || 0, rem = Math.max(0, total - paid);
+        totalSum += total; paidSum += paid; remSum += rem;
+        return `<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+          <td class="py-3 px-4 font-bold text-slate-900 dark:text-white">${item.name}</td>
+          <td class="py-3 px-4 text-right tabular-nums text-slate-600 dark:text-slate-300">${item.qty}</td>
+          <td class="py-3 px-4 text-right tabular-nums text-slate-600 dark:text-slate-300">${fmtSmart(item.unit)}</td>
+          <td class="py-3 px-4 text-right tabular-nums font-semibold text-slate-900 dark:text-white">${fmtSmart(total)}</td>
+          <td class="py-3 px-4 text-right"><input type="number" step="any" min="0" value="${paid}" onchange="updateFamilyPaid(${item.id}, this.value)" class="cell-input font-semibold text-emerald-600 dark:text-emerald-400 bg-slate-50/70 dark:bg-slate-800/60 border-slate-200/70 dark:border-slate-700/70" /></td>
+          <td class="py-3 px-4 text-right tabular-nums font-semibold ${rem > 0 ? 'text-purple-600 dark:text-purple-400' : 'text-slate-400'}">${fmtSmart(rem)}</td>
+          <td class="py-3 px-4 text-center">${statusBadge(rem, paid)}</td>
+          <td class="py-3 px-4 text-center"><div class="inline-flex items-center gap-1">
+            ${rem > 0 ? `<button onclick="openPaymentModal('family', ${item.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 transition">Öde</button>` : ''}
+            <button onclick="deleteFamily(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Sil"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div></td>
+        </tr>`;
       }).join('');
-
       document.getElementById('ft-foot-total').textContent = fmtSmart(totalSum);
       document.getElementById('ft-foot-paid').textContent = fmtSmart(paidSum);
       document.getElementById('ft-foot-remaining').textContent = fmtSmart(remSum);
       document.getElementById('family-header-remaining').textContent = fmtSmart(remSum);
+      lucide.createIcons();
     }
 
     function updateFamilyPaid(id, val) {
       const item = state.family.find(x => x.id === id);
       if (!item) return;
       item.paid = Math.max(0, Number(val) || 0);
-      saveState();
-      renderFamilyTable();
-      renderDashboard();
-      showToast(`${item.name} borç ödemesi güncellendi.`);
+      saveState(); renderFamilyTable(); renderDashboard(); showToast(`${item.name} borç ödemesi güncellendi.`);
     }
-
-    function payFullFamily(id) {
+    function deleteFamily(id) {
       const item = state.family.find(x => x.id === id);
       if (!item) return;
-      item.paid = (Number(item.qty) || 0) * (Number(item.unit) || 0);
-      saveState();
-      renderFamilyTable();
-      renderDashboard();
-      showToast(`${item.name} borcu ödendi olarak işaretlendi.`);
+      openConfirm('Aile Borcunu Sil', `"${item.name}" kişisine olan borç kaydını silmek istediğinize emin misiniz?`, () => {
+        state.family = state.family.filter(x => x.id !== id);
+        saveState(); renderAll(); showToast('Aile borcu silindi.', 'info');
+      });
     }
+    function openAddFamilyModal() { document.getElementById('add-family-modal').classList.remove('hidden'); document.getElementById('add-family-modal').classList.add('flex'); document.getElementById('new-family-name').focus(); }
+    function closeAddFamilyModal() { document.getElementById('add-family-modal').classList.add('hidden'); document.getElementById('add-family-modal').classList.remove('flex'); document.getElementById('add-family-form').reset(); }
+    document.getElementById('add-family-form')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('new-family-name').value.trim();
+      const qty = Number(document.getElementById('new-family-qty').value) || 0;
+      const unit = Number(document.getElementById('new-family-unit').value) || 0;
+      const paid = Number(document.getElementById('new-family-paid').value) || 0;
+      if (!name) return;
+      const maxId = state.family.reduce((m, x) => Math.max(m, x.id), 100);
+      state.family.push({ id: maxId + 1, name, qty, unit, paid });
+      saveState(); closeAddFamilyModal(); renderAll(); showToast('Yeni aile borcu eklendi.');
+    });
 
-    // ==================== RENDER: INSTALLMENTS ====================
+    // ==================== INSTALLMENTS (DİNAMİK SÜTUN EKLE / SİL EKLENDİ) ====================
     function setYearFilter(y) {
       yearFilter = y;
-      document.querySelectorAll('.yf-btn').forEach(b => {
-        b.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
-        b.classList.add('text-slate-600', 'dark:text-slate-400');
-      });
+      document.querySelectorAll('.yf-btn').forEach(b => { b.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm'); b.classList.add('text-slate-600', 'dark:text-slate-400'); });
       const active = document.getElementById(`yf-${y}`);
-      active.classList.remove('text-slate-600', 'dark:text-slate-400');
-      active.classList.add('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+      active?.classList.remove('text-slate-600', 'dark:text-slate-400');
+      active?.classList.add('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
       renderInstallmentsTable();
+    }
+
+    function openAddBankModal() { document.getElementById('add-bank-modal').classList.remove('hidden'); document.getElementById('add-bank-modal').classList.add('flex'); document.getElementById('new-bank-label').focus(); }
+    function closeAddBankModal() { document.getElementById('add-bank-modal').classList.add('hidden'); document.getElementById('add-bank-modal').classList.remove('flex'); document.getElementById('add-bank-form').reset(); }
+    document.getElementById('add-bank-form')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const label = document.getElementById('new-bank-label').value.trim();
+      if (!label) return;
+      const key = 'bank_' + Date.now();
+      state.bankColumns.push({ key, label });
+      state.installments.forEach(r => { r[key] = 0; });
+      saveState(); closeAddBankModal(); renderAll(); showToast(`${label} sütunu eklendi.`);
+    });
+
+    function deleteBankColumn(key) {
+      const col = state.bankColumns.find(c => c.key === key);
+      if (!col) return;
+      openConfirm('Kredi / Kart Sütununu Sil', `"${col.label}" sütununu ve tüm aylardaki tutarlarını silmek istediğinize emin misiniz?`, () => {
+        state.bankColumns = state.bankColumns.filter(c => c.key !== key);
+        state.installments.forEach(r => { delete r[key]; });
+        saveState(); renderAll(); showToast(`${col.label} sütunu silindi.`, 'info');
+      });
+    }
+
+    function updateInstallmentCell(rowIdx, key, val) {
+      if (!state.installments[rowIdx]) return;
+      state.installments[rowIdx][key] = Math.max(0, Number(val) || 0);
+      saveState(); renderAll();
     }
 
     function renderInstallmentsTable() {
       const thead = document.getElementById('installments-thead');
       const tbody = document.getElementById('installments-tbody');
       const tfoot = document.getElementById('installments-tfoot');
+      if (!thead || !tbody || !tfoot) return;
 
-      thead.innerHTML = `
-        <tr>
-          <th class="sticky left-0 z-20 bg-slate-50 dark:bg-slate-800 py-3 px-3 min-w-[115px] sticky-col-shadow">Yıl / Ay</th>
-          ${BANK_COLUMNS.map(c => `<th class="py-3 px-2 text-right min-w-[100px] whitespace-nowrap">${c.label}</th>`).join('')}
-          <th class="py-3 px-3 text-right min-w-[115px] bg-rose-50/70 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300">Aylık Gider</th>
-          <th class="py-3 px-2 text-right min-w-[105px]">Benim Maaş</th>
-          <th class="py-3 px-2 text-right min-w-[105px]">Eşimin Maaş</th>
-          <th class="py-3 px-3 text-right min-w-[115px] bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300">Toplam Maaş</th>
-          <th class="py-3 px-3 text-right min-w-[125px]">Açık Hesap</th>
-          <th class="py-3 px-3 text-center min-w-[80px]">İşlem</th>
-        </tr>
-      `;
+      thead.innerHTML = `<tr>
+        <th class="sticky left-0 z-20 bg-slate-50 dark:bg-slate-800 py-3 px-3 min-w-[115px] sticky-col-shadow">Yıl / Ay</th>
+        ${state.bankColumns.map(c => `<th class="py-3 px-2 text-right min-w-[110px] whitespace-nowrap">
+          <div class="inline-flex items-center gap-1 justify-end">
+            <span>${c.label}</span>
+            <button onclick="deleteBankColumn('${c.key}')" class="text-slate-400 hover:text-rose-500 transition" title="Sütunu Sil">×</button>
+          </div>
+        </th>`).join('')}
+        <th class="py-3 px-3 text-right min-w-[115px] bg-rose-50/70 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300">Aylık Gider</th>
+        <th class="py-3 px-2 text-right min-w-[105px]">Benim Maaş</th>
+        <th class="py-3 px-2 text-right min-w-[105px]">Eşimin Maaş</th>
+        <th class="py-3 px-3 text-right min-w-[115px] bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300">Toplam Maaş</th>
+        <th class="py-3 px-3 text-right min-w-[125px]">Açık Hesap</th>
+        <th class="py-3 px-3 text-center min-w-[80px]">İşlem</th>
+      </tr>`;
 
-      const filteredIndices = state.installments
-        .map((r, i) => ({ r, i }))
-        .filter(({ r }) => yearFilter === 'all' || String(r.year) === yearFilter);
-
-      const colTotals = {};
-      BANK_COLUMNS.forEach(c => colTotals[c.key] = 0);
+      const filteredIndices = state.installments.map((r, i) => ({ r, i })).filter(({ r }) => yearFilter === 'all' || String(r.year) === yearFilter);
+      const colTotals = {}; state.bankColumns.forEach(c => colTotals[c.key] = 0);
       let sumExpense = 0, sumMySalary = 0, sumSpouseSalary = 0, sumTotalSalary = 0, sumNet = 0;
 
       tbody.innerHTML = filteredIndices.map(({ r, i }) => {
-        const rowExp = getMonthExpense(r);
-        const rowInc = getMonthIncome(r);
-        const rowNet = rowInc - rowExp;
-
-        BANK_COLUMNS.forEach(c => colTotals[c.key] += (Number(r[c.key]) || 0));
-        sumExpense += rowExp;
-        sumMySalary += (Number(r.mySalary) || 0);
-        sumSpouseSalary += (Number(r.spouseSalary) || 0);
-        sumTotalSalary += rowInc;
-        sumNet += rowNet;
-
-        const netClass = rowNet < 0
-          ? 'text-rose-600 dark:text-rose-400 bg-rose-50/60 dark:bg-rose-950/30'
-          : 'text-emerald-600 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/30';
-
-        return `
-          <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
-            <td class="sticky left-0 z-10 bg-white dark:bg-slate-900 py-2 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap sticky-col-shadow">
-              <span class="text-slate-400 font-normal mr-1">${r.year}</span>${r.month}
-            </td>
-            ${BANK_COLUMNS.map(c => `
-              <td class="py-1 px-1">
-                <input type="number" step="any" min="0" value="${Number(r[c.key]) || 0}" onchange="updateInstallmentCell(${i}, '${c.key}', this.value)" class="cell-input text-xs text-slate-700 dark:text-slate-200 ${(Number(r[c.key]) || 0) === 0 ? 'opacity-40' : 'font-medium'}" />
-              </td>
-            `).join('')}
-            <td class="py-2 px-3 text-right tabular-nums font-bold text-rose-600 dark:text-rose-400 bg-rose-50/40 dark:bg-rose-950/20 whitespace-nowrap">${fmtSmart(rowExp)}</td>
-            <td class="py-1 px-1">
-              <input type="number" step="any" min="0" value="${Number(r.mySalary) || 0}" onchange="updateInstallmentCell(${i}, 'mySalary', this.value)" class="cell-input text-xs text-slate-700 dark:text-slate-200 font-medium" />
-            </td>
-            <td class="py-1 px-1">
-              <input type="number" step="any" min="0" value="${Number(r.spouseSalary) || 0}" onchange="updateInstallmentCell(${i}, 'spouseSalary', this.value)" class="cell-input text-xs text-slate-700 dark:text-slate-200 font-medium" />
-            </td>
-            <td class="py-2 px-3 text-right tabular-nums font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50/40 dark:bg-emerald-950/20 whitespace-nowrap">${fmtSmart(rowInc)}</td>
-            <td class="py-2 px-3 text-right tabular-nums font-bold whitespace-nowrap ${netClass}">${rowNet > 0 ? '+' : ''}${fmtSmart(rowNet)}</td>
-            <td class="py-2 px-2 text-center whitespace-nowrap">
-              ${rowExp > 0 ? `<button onclick="openQuickInstallmentPay(${i})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 transition">Öde</button>` : '<span class="text-xs text-slate-400">—</span>'}
-            </td>
-          </tr>
-        `;
+        const rowExp = getMonthExpense(r), rowInc = getMonthIncome(r), rowNet = rowInc - rowExp;
+        state.bankColumns.forEach(c => colTotals[c.key] += (Number(r[c.key]) || 0));
+        sumExpense += rowExp; sumMySalary += (Number(r.mySalary) || 0); sumSpouseSalary += (Number(r.spouseSalary) || 0); sumTotalSalary += rowInc; sumNet += rowNet;
+        const netClass = rowNet < 0 ? 'text-rose-600 dark:text-rose-400 bg-rose-50/60 dark:bg-rose-950/30' : 'text-emerald-600 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/30';
+        return `<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+          <td class="sticky left-0 z-10 bg-white dark:bg-slate-900 py-2 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap sticky-col-shadow"><span class="text-slate-400 font-normal mr-1">${r.year}</span>${r.month}</td>
+          ${state.bankColumns.map(c => `<td class="py-1 px-1"><input type="number" step="any" min="0" value="${Number(r[c.key]) || 0}" onchange="updateInstallmentCell(${i}, '${c.key}', this.value)" class="cell-input text-xs text-slate-700 dark:text-slate-200 ${(Number(r[c.key]) || 0) === 0 ? 'opacity-40' : 'font-medium'}" /></td>`).join('')}
+          <td class="py-2 px-3 text-right tabular-nums font-bold text-rose-600 dark:text-rose-400 bg-rose-50/40 dark:bg-rose-950/20 whitespace-nowrap">${fmtSmart(rowExp)}</td>
+          <td class="py-1 px-1"><input type="number" step="any" min="0" value="${Number(r.mySalary) || 0}" onchange="updateInstallmentCell(${i}, 'mySalary', this.value)" class="cell-input text-xs text-slate-700 dark:text-slate-200 font-medium" /></td>
+          <td class="py-1 px-1"><input type="number" step="any" min="0" value="${Number(r.spouseSalary) || 0}" onchange="updateInstallmentCell(${i}, 'spouseSalary', this.value)" class="cell-input text-xs text-slate-700 dark:text-slate-200 font-medium" /></td>
+          <td class="py-2 px-3 text-right tabular-nums font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50/40 dark:bg-emerald-950/20 whitespace-nowrap">${fmtSmart(rowInc)}</td>
+          <td class="py-2 px-3 text-right tabular-nums font-bold whitespace-nowrap ${netClass}">${rowNet > 0 ? '+' : ''}${fmtSmart(rowNet)}</td>
+          <td class="py-2 px-2 text-center whitespace-nowrap">${rowExp > 0 ? `<button onclick="openQuickInstallmentPay(${i})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 transition">Öde</button>` : '<span class="text-xs text-slate-400">—</span>'}</td>
+        </tr>`;
       }).join('');
 
-      tfoot.innerHTML = `
-        <tr>
-          <td class="sticky left-0 z-10 bg-slate-100 dark:bg-slate-800 py-3 px-3 text-xs uppercase tracking-wider sticky-col-shadow">Toplam</td>
-          ${BANK_COLUMNS.map(c => `<td class="py-3 px-2 text-right tabular-nums text-xs whitespace-nowrap">${fmtSmart(colTotals[c.key])}</td>`).join('')}
-          <td class="py-3 px-3 text-right tabular-nums text-rose-600 dark:text-rose-400 whitespace-nowrap">${fmtSmart(sumExpense)}</td>
-          <td class="py-3 px-2 text-right tabular-nums text-xs whitespace-nowrap">${fmtSmart(sumMySalary)}</td>
-          <td class="py-3 px-2 text-right tabular-nums text-xs whitespace-nowrap">${fmtSmart(sumSpouseSalary)}</td>
-          <td class="py-3 px-3 text-right tabular-nums text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${fmtSmart(sumTotalSalary)}</td>
-          <td class="py-3 px-3 text-right tabular-nums whitespace-nowrap ${sumNet < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${sumNet > 0 ? '+' : ''}${fmtSmart(sumNet)}</td>
-          <td></td>
-        </tr>
-      `;
-    }
-    // ==================== PAYMENT SCREEN & MODAL ====================
-    function getTodayISO() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      tfoot.innerHTML = `<tr>
+        <td class="sticky left-0 z-10 bg-slate-100 dark:bg-slate-800 py-3 px-3 text-xs uppercase tracking-wider sticky-col-shadow">Toplam</td>
+        ${state.bankColumns.map(c => `<td class="py-3 px-2 text-right tabular-nums text-xs whitespace-nowrap">${fmtSmart(colTotals[c.key])}</td>`).join('')}
+        <td class="py-3 px-3 text-right tabular-nums text-rose-600 dark:text-rose-400 whitespace-nowrap">${fmtSmart(sumExpense)}</td>
+        <td class="py-3 px-2 text-right tabular-nums text-xs whitespace-nowrap">${fmtSmart(sumMySalary)}</td>
+        <td class="py-3 px-2 text-right tabular-nums text-xs whitespace-nowrap">${fmtSmart(sumSpouseSalary)}</td>
+        <td class="py-3 px-3 text-right tabular-nums text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${fmtSmart(sumTotalSalary)}</td>
+        <td class="py-3 px-3 text-right tabular-nums whitespace-nowrap ${sumNet < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${sumNet > 0 ? '+' : ''}${fmtSmart(sumNet)}</td>
+        <td></td>
+      </tr>`;
     }
 
+    // ==================== PAYMENT SCREEN & MODAL ====================
+    function getTodayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+
     function getRemainingDebtsByCategory(cat) {
-      if (cat === 'construction') {
-        return state.construction
-          .map(item => ({
-            id: String(item.id),
-            label: item.name,
-            remaining: Math.max(0, getRowTotal(item) - (Number(item.paid) || 0))
-          }))
-          .filter(x => x.remaining > 0.009);
-      }
-      if (cat === 'family') {
-        return state.family
-          .map(item => ({
-            id: String(item.id),
-            label: item.name,
-            remaining: Math.max(0, (Number(item.qty) || 0) * (Number(item.unit) || 0) - (Number(item.paid) || 0))
-          }))
-          .filter(x => x.remaining > 0.009);
-      }
+      if (cat === 'construction') return state.construction.map(item => ({ id: String(item.id), label: item.name, remaining: Math.max(0, getRowTotal(item) - (Number(item.paid) || 0)) })).filter(x => x.remaining > 0.009);
+      if (cat === 'family') return state.family.map(item => ({ id: String(item.id), label: item.name, remaining: Math.max(0, (Number(item.qty) || 0) * (Number(item.unit) || 0) - (Number(item.paid) || 0)) })).filter(x => x.remaining > 0.009);
       const list = [];
-      state.installments.forEach((row, idx) => {
-        BANK_COLUMNS.forEach(col => {
-          const val = Number(row[col.key]) || 0;
-          if (val > 0.009) {
-            list.push({
-              id: `${idx}|${col.key}`,
-              label: `${row.year} ${row.month} — ${col.label}`,
-              remaining: val
-            });
-          }
-        });
-      });
+      state.installments.forEach((row, idx) => { state.bankColumns.forEach(col => { const val = Number(row[col.key]) || 0; if (val > 0.009) list.push({ id: `${idx}|${col.key}`, label: `${row.year} ${row.month} — ${col.label}`, remaining: val }); }); });
       return list;
     }
 
     function setPaymentCategory(cat) {
       paymentCategory = cat;
-      document.querySelectorAll('.pcat-btn').forEach(btn => {
-        btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600', 'shadow-sm');
-        btn.classList.add('bg-slate-50', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300', 'border-slate-200', 'dark:border-slate-700');
-      });
+      document.querySelectorAll('.pcat-btn').forEach(btn => { btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600', 'shadow-sm'); btn.classList.add('bg-slate-50', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300', 'border-slate-200', 'dark:border-slate-700'); });
       const active = document.getElementById(`pcat-${cat}`);
-      if (active) {
-        active.classList.remove('bg-slate-50', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300', 'border-slate-200', 'dark:border-slate-700');
-        active.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600', 'shadow-sm');
-      }
+      active?.classList.remove('bg-slate-50', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300', 'border-slate-200', 'dark:border-slate-700');
+      active?.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600', 'shadow-sm');
       renderPaymentScreen();
     }
 
@@ -1622,19 +1258,14 @@
       const remBadge = document.getElementById('pay-selected-remaining');
       const submitBtn = document.getElementById('pay-submit-btn');
       const dateInput = document.getElementById('pay-date');
+      if (!select) return;
       if (dateInput && !dateInput.value) dateInput.value = getTodayISO();
-
       const items = getRemainingDebtsByCategory(paymentCategory);
       if (items.length === 0) {
         select.innerHTML = `<option value="">Bu kategoride kalan borç yok</option>`;
-        select.disabled = true;
-        submitBtn.disabled = true;
-        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
-        remBadge.textContent = '0 TL';
+        select.disabled = true; submitBtn.disabled = true; submitBtn.classList.add('opacity-50', 'cursor-not-allowed'); remBadge.textContent = '0 TL';
       } else {
-        select.disabled = false;
-        submitBtn.disabled = false;
-        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        select.disabled = false; submitBtn.disabled = false; submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
         select.innerHTML = items.map(it => `<option value="${it.id}" data-rem="${it.remaining}">${it.label} (${fmtSmart(it.remaining)})</option>`).join('');
         onPaymentItemChange();
       }
@@ -1643,14 +1274,13 @@
 
     function onPaymentItemChange() {
       const select = document.getElementById('pay-item-select');
-      const opt = select.options[select.selectedIndex];
-      const rem = opt ? Number(opt.getAttribute('data-rem')) || 0 : 0;
-      document.getElementById('pay-selected-remaining').textContent = fmtSmart(rem);
+      const opt = select?.options[select.selectedIndex];
+      document.getElementById('pay-selected-remaining').textContent = fmtSmart(opt ? Number(opt.getAttribute('data-rem')) || 0 : 0);
     }
 
     function fillFullPaymentScreen() {
       const select = document.getElementById('pay-item-select');
-      const opt = select.options[select.selectedIndex];
+      const opt = select?.options[select.selectedIndex];
       const rem = opt ? Number(opt.getAttribute('data-rem')) || 0 : 0;
       if (rem > 0) document.getElementById('pay-amount').value = Number(rem.toFixed(2));
     }
@@ -1659,62 +1289,23 @@
       const payAmt = Number(amount) || 0;
       if (payAmt <= 0) return false;
       let label = '';
-
-      if (cat === 'construction') {
-        const item = state.construction.find(x => String(x.id) === String(refId));
-        if (!item) return false;
-        item.paid = (Number(item.paid) || 0) + payAmt;
-        label = item.name;
-      } else if (cat === 'family') {
-        const item = state.family.find(x => String(x.id) === String(refId));
-        if (!item) return false;
-        item.paid = (Number(item.paid) || 0) + payAmt;
-        label = item.name;
-      } else if (cat === 'installments') {
-        const [idxStr, colKey] = String(refId).split('|');
-        const idx = Number(idxStr);
-        const row = state.installments[idx];
-        const col = BANK_COLUMNS.find(c => c.key === colKey);
-        if (!row || !col) return false;
-        row[colKey] = Math.max(0, (Number(row[colKey]) || 0) - payAmt);
-        label = `${row.year} ${row.month} — ${col.label}`;
-      } else {
-        return false;
-      }
-
-      state.paymentHistory.unshift({
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        date: date || getTodayISO(),
-        category: cat,
-        refId: String(refId),
-        label,
-        amount: payAmt,
-        note: (note || '').trim()
-      });
-      saveState();
-      renderAll();
-      return true;
+      if (cat === 'construction') { const item = state.construction.find(x => String(x.id) === String(refId)); if (!item) return false; item.paid = (Number(item.paid) || 0) + payAmt; label = item.name; }
+      else if (cat === 'family') { const item = state.family.find(x => String(x.id) === String(refId)); if (!item) return false; item.paid = (Number(item.paid) || 0) + payAmt; label = item.name; }
+      else if (cat === 'installments') { const [idxStr, colKey] = String(refId).split('|'); const row = state.installments[Number(idxStr)]; const col = state.bankColumns.find(c => c.key === colKey); if (!row || !col) return false; row[colKey] = Math.max(0, (Number(row[colKey]) || 0) - payAmt); label = `${row.year} ${row.month} — ${col.label}`; }
+      else return false;
+      state.paymentHistory.unshift({ id: Date.now() + Math.floor(Math.random() * 1000), date: date || getTodayISO(), category: cat, refId: String(refId), label, amount: payAmt, note: (note || '').trim() });
+      saveState(); renderAll(); return true;
     }
 
     function deletePaymentHistory(id) {
       const entry = state.paymentHistory.find(p => p.id === id);
       if (!entry) return;
       openConfirm('Ödemeyi Geri Al', `"${entry.label}" için girilen ${fmtSmart(entry.amount)} tutarındaki ödeme silinecek ve borç eski haline yükseltilecek. Onaylıyor musunuz?`, () => {
-        if (entry.category === 'construction') {
-          const item = state.construction.find(x => String(x.id) === String(entry.refId));
-          if (item) item.paid = Math.max(0, (Number(item.paid) || 0) - entry.amount);
-        } else if (entry.category === 'family') {
-          const item = state.family.find(x => String(x.id) === String(entry.refId));
-          if (item) item.paid = Math.max(0, (Number(item.paid) || 0) - entry.amount);
-        } else if (entry.category === 'installments') {
-          const [idxStr, colKey] = String(entry.refId).split('|');
-          const row = state.installments[Number(idxStr)];
-          if (row && colKey) row[colKey] = (Number(row[colKey]) || 0) + entry.amount;
-        }
+        if (entry.category === 'construction') { const item = state.construction.find(x => String(x.id) === String(entry.refId)); if (item) item.paid = Math.max(0, (Number(item.paid) || 0) - entry.amount); }
+        else if (entry.category === 'family') { const item = state.family.find(x => String(x.id) === String(entry.refId)); if (item) item.paid = Math.max(0, (Number(item.paid) || 0) - entry.amount); }
+        else if (entry.category === 'installments') { const [idxStr, colKey] = String(entry.refId).split('|'); const row = state.installments[Number(idxStr)]; if (row && colKey) row[colKey] = (Number(row[colKey]) || 0) + entry.amount; }
         state.paymentHistory = state.paymentHistory.filter(p => p.id !== id);
-        saveState();
-        renderAll();
-        showToast('Ödeme geri alındı, borç güncellendi.', 'info');
+        saveState(); renderAll(); showToast('Ödeme geri alındı, borç güncellendi.', 'info');
       });
     }
 
@@ -1722,81 +1313,38 @@
       const tbody = document.getElementById('payment-history-tbody');
       const totalEl = document.getElementById('ph-total-sum');
       if (!tbody) return;
-
       const catNames = {
         construction: '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">İnşaat</span>',
         family: '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300">Aile</span>',
         installments: '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">Taksit</span>'
       };
-
-      const sum = state.paymentHistory.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-      totalEl.textContent = fmtSmart(sum);
-
-      if (state.paymentHistory.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-xs text-slate-400">Henüz ödeme geçmişi kaydı bulunmuyor.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = state.paymentHistory.map(p => `
-        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
-          <td class="py-2.5 px-4 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${p.date}</td>
-          <td class="py-2.5 px-4">
-            <div class="flex flex-col gap-0.5">
-              <div>${catNames[p.category] || ''}</div>
-              <span class="font-medium text-slate-900 dark:text-white text-xs sm:text-sm">${p.label}</span>
-            </div>
-          </td>
-          <td class="py-2.5 px-4 text-xs text-slate-500 dark:text-slate-400">${p.note || '—'}</td>
-          <td class="py-2.5 px-4 text-right font-bold text-emerald-600 dark:text-emerald-400 tabular-nums whitespace-nowrap">${fmtSmart(p.amount)}</td>
-          <td class="py-2.5 px-4 text-center">
-            <button onclick="deletePaymentHistory(${p.id})" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50 transition" title="Geri Al / Sil">
-              <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
-              Geri Al
-            </button>
-          </td>
-        </tr>
-      `).join('');
+      totalEl.textContent = fmtSmart(state.paymentHistory.reduce((s, p) => s + (Number(p.amount) || 0), 0));
+      if (state.paymentHistory.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-xs text-slate-400">Henüz ödeme geçmişi kaydı bulunmuyor.</td></tr>`; return; }
+      tbody.innerHTML = state.paymentHistory.map(p => `<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+        <td class="py-2.5 px-4 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${p.date}</td>
+        <td class="py-2.5 px-4"><div class="flex flex-col gap-0.5"><div>${catNames[p.category] || ''}</div><span class="font-medium text-slate-900 dark:text-white text-xs sm:text-sm">${p.label}</span></div></td>
+        <td class="py-2.5 px-4 text-xs text-slate-500 dark:text-slate-400">${p.note || '—'}</td>
+        <td class="py-2.5 px-4 text-right font-bold text-emerald-600 dark:text-emerald-400 tabular-nums whitespace-nowrap">${fmtSmart(p.amount)}</td>
+        <td class="py-2.5 px-4 text-center"><button onclick="deletePaymentHistory(${p.id})" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50 transition"><i data-lucide="undo-2" class="w-3.5 h-3.5"></i>Geri Al</button></td>
+      </tr>`).join('');
       lucide.createIcons();
     }
 
-    document.getElementById('payment-screen-form').addEventListener('submit', (e) => {
+    document.getElementById('payment-screen-form')?.addEventListener('submit', e => {
       e.preventDefault();
       const refId = document.getElementById('pay-item-select').value;
       const amount = Number(document.getElementById('pay-amount').value) || 0;
       const date = document.getElementById('pay-date').value || getTodayISO();
       const note = document.getElementById('pay-note').value;
       if (!refId || amount <= 0) return;
-
-      if (recordPayment(paymentCategory, refId, amount, date, note)) {
-        document.getElementById('pay-amount').value = '';
-        document.getElementById('pay-note').value = '';
-        showToast(`${fmtSmart(amount)} ödeme kaydedildi.`);
-      }
+      if (recordPayment(paymentCategory, refId, amount, date, note)) { document.getElementById('pay-amount').value = ''; document.getElementById('pay-note').value = ''; showToast(`${fmtSmart(amount)} ödeme kaydedildi.`); }
     });
 
     function openPaymentModal(cat, refId) {
-      let label = '';
-      let remaining = 0;
-
-      if (cat === 'construction') {
-        const item = state.construction.find(x => String(x.id) === String(refId));
-        if (!item) return;
-        label = item.name;
-        remaining = Math.max(0, getRowTotal(item) - (Number(item.paid) || 0));
-      } else if (cat === 'family') {
-        const item = state.family.find(x => String(x.id) === String(refId));
-        if (!item) return;
-        label = `${item.name} (Aile Borcu)`;
-        remaining = Math.max(0, (Number(item.qty) || 0) * (Number(item.unit) || 0) - (Number(item.paid) || 0));
-      } else if (cat === 'installments') {
-        const [idxStr, colKey] = String(refId).split('|');
-        const row = state.installments[Number(idxStr)];
-        const col = BANK_COLUMNS.find(c => c.key === colKey);
-        if (!row || !col) return;
-        label = `${row.year} ${row.month} — ${col.label}`;
-        remaining = Math.max(0, Number(row[colKey]) || 0);
-      }
-
+      let label = '', remaining = 0;
+      if (cat === 'construction') { const item = state.construction.find(x => String(x.id) === String(refId)); if (!item) return; label = item.name; remaining = Math.max(0, getRowTotal(item) - (Number(item.paid) || 0)); }
+      else if (cat === 'family') { const item = state.family.find(x => String(x.id) === String(refId)); if (!item) return; label = `${item.name} (Aile Borcu)`; remaining = Math.max(0, (Number(item.qty) || 0) * (Number(item.unit) || 0) - (Number(item.paid) || 0)); }
+      else if (cat === 'installments') { const [idxStr, colKey] = String(refId).split('|'); const row = state.installments[Number(idxStr)]; const col = state.bankColumns.find(c => c.key === colKey); if (!row || !col) return; label = `${row.year} ${row.month} — ${col.label}`; remaining = Math.max(0, Number(row[colKey]) || 0); }
       if (remaining <= 0) return;
       activeModalPayment = { cat, refId: String(refId), label, remaining };
       document.getElementById('pm-subtitle').textContent = label;
@@ -1804,72 +1352,36 @@
       document.getElementById('pm-amount').value = Number(remaining.toFixed(2));
       document.getElementById('pm-date').value = getTodayISO();
       document.getElementById('pm-note').value = '';
-
-      const m = document.getElementById('payment-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      document.getElementById('pm-amount').focus();
-      lucide.createIcons();
+      const m = document.getElementById('payment-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+      document.getElementById('pm-amount').focus(); lucide.createIcons();
     }
-
     function openQuickInstallmentPay(rowIdx) {
       const row = state.installments[rowIdx];
       if (!row) return;
-      const firstCol = BANK_COLUMNS.find(c => (Number(row[c.key]) || 0) > 0);
+      const firstCol = state.bankColumns.find(c => (Number(row[c.key]) || 0) > 0);
       if (!firstCol) return;
       openPaymentModal('installments', `${rowIdx}|${firstCol.key}`);
     }
-
-    function fillFullPaymentModal() {
-      if (activeModalPayment) {
-        document.getElementById('pm-amount').value = Number(activeModalPayment.remaining.toFixed(2));
-      }
-    }
-
-    function closePaymentModal() {
-      const m = document.getElementById('payment-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-      activeModalPayment = null;
-    }
-
-    document.getElementById('payment-modal-form').addEventListener('submit', (e) => {
+    function fillFullPaymentModal() { if (activeModalPayment) document.getElementById('pm-amount').value = Number(activeModalPayment.remaining.toFixed(2)); }
+    function closePaymentModal() { document.getElementById('payment-modal').classList.add('hidden'); document.getElementById('payment-modal').classList.remove('flex'); activeModalPayment = null; }
+    document.getElementById('payment-modal-form')?.addEventListener('submit', e => {
       e.preventDefault();
       if (!activeModalPayment) return;
       const amount = Number(document.getElementById('pm-amount').value) || 0;
       const date = document.getElementById('pm-date').value || getTodayISO();
       const note = document.getElementById('pm-note').value;
       if (amount <= 0) return;
-
-      if (recordPayment(activeModalPayment.cat, activeModalPayment.refId, amount, date, note)) {
-        closePaymentModal();
-        showToast(`${fmtSmart(amount)} ödeme kaydedildi ve borçtan düşüldü.`);
-      }
+      if (recordPayment(activeModalPayment.cat, activeModalPayment.refId, amount, date, note)) { closePaymentModal(); showToast(`${fmtSmart(amount)} ödeme kaydedildi ve borçtan düşüldü.`); }
     });
 
-    // ==================== ANALYSIS & EARLY PAYOFF SIMULATOR ====================
-    function setSimPreset(val) {
-      document.getElementById('sim-amount').value = val;
-      runSimulator();
-    }
-
+    // ==================== ANALYSIS & SIMULATOR ====================
+    function setSimPreset(val) { document.getElementById('sim-amount').value = val; runSimulator(); }
     function renderAnalysisTab() {
-      const cTotal = state.construction.reduce((s, x) => s + getRowTotal(x), 0);
-      const cPaid = state.construction.reduce((s, x) => s + (Number(x.paid) || 0), 0);
-      const cRem = Math.max(0, cTotal - cPaid);
-
-      const fTotal = state.family.reduce((s, x) => s + (Number(x.qty) || 0) * (Number(x.unit) || 0), 0);
-      const fPaid = state.family.reduce((s, x) => s + (Number(x.paid) || 0), 0);
-      const fRem = Math.max(0, fTotal - fPaid);
-
+      const cTotal = state.construction.reduce((s, x) => s + getRowTotal(x), 0), cPaid = state.construction.reduce((s, x) => s + (Number(x.paid) || 0), 0), cRem = Math.max(0, cTotal - cPaid);
+      const fTotal = state.family.reduce((s, x) => s + (Number(x.qty) || 0) * (Number(x.unit) || 0), 0), fPaid = state.family.reduce((s, x) => s + (Number(x.paid) || 0), 0), fRem = Math.max(0, fTotal - fPaid);
       const instRem = state.installments.reduce((s, row) => s + getMonthExpense(row), 0);
-      const instPaidHistory = state.paymentHistory
-        .filter(p => p.category === 'installments')
-        .reduce((s, p) => s + (Number(p.amount) || 0), 0);
-
-      const grandPaid = cPaid + fPaid + instPaidHistory;
-      const grandRem = cRem + fRem + instRem;
-      const grandTotal = grandPaid + grandRem;
+      const instPaidHistory = state.paymentHistory.filter(p => p.category === 'installments').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const grandPaid = cPaid + fPaid + instPaidHistory, grandRem = cRem + fRem + instRem, grandTotal = grandPaid + grandRem;
       const pctPaid = grandTotal > 0 ? Math.min(100, (grandPaid / grandTotal) * 100) : 100;
 
       document.getElementById('an-total-remaining').textContent = fmtSmart(grandRem);
@@ -1879,15 +1391,9 @@
       document.getElementById('an-progress-paid-tl').textContent = fmtSmart(grandPaid);
       document.getElementById('an-progress-rem-tl').textContent = fmtSmart(grandRem);
 
-      // Payoff date (last month with expense > 0, or threshold drop)
-      let lastDebtIdx = -1;
-      let firstBreakevenIdx = -1;
-      let cumulative = 0;
-
+      let lastDebtIdx = -1, firstBreakevenIdx = -1, cumulative = 0;
       const projectionRows = state.installments.map((row, idx) => {
-        const exp = getMonthExpense(row);
-        const inc = getMonthIncome(row);
-        const net = inc - exp;
+        const exp = getMonthExpense(row), inc = getMonthIncome(row), net = inc - exp;
         cumulative += net;
         if (exp > 0) lastDebtIdx = idx;
         if (firstBreakevenIdx === -1 && net >= 0 && inc > 0) firstBreakevenIdx = idx;
@@ -1899,234 +1405,108 @@
       endCumEl.textContent = `${endCum > 0 ? '+' : ''}${fmtSmart(endCum)}`;
       endCumEl.className = `text-xl font-extrabold mt-1.5 tabular-nums ${endCum < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`;
 
-      if (lastDebtIdx === -1) {
-        document.getElementById('an-payoff-date').textContent = 'Borç Yok!';
-        document.getElementById('an-payoff-countdown').textContent = 'Tüm taksitler sıfırlandı';
-      } else {
-        const lastRow = state.installments[lastDebtIdx];
-        document.getElementById('an-payoff-date').textContent = `${lastRow.month} ${lastRow.year}`;
-        document.getElementById('an-payoff-countdown').textContent = `Aralık 2026'dan itibaren ${lastDebtIdx + 1}. ay sonunda`;
-      }
+      if (lastDebtIdx === -1) { document.getElementById('an-payoff-date').textContent = 'Borç Yok!'; document.getElementById('an-payoff-countdown').textContent = 'Tüm taksitler sıfırlandı'; }
+      else { const lr = state.installments[lastDebtIdx]; document.getElementById('an-payoff-date').textContent = `${lr.month} ${lr.year}`; document.getElementById('an-payoff-countdown').textContent = `Aralık 2026'dan itibaren ${lastDebtIdx + 1}. ay sonunda`; }
 
-      if (firstBreakevenIdx === -1) {
-        document.getElementById('an-breakeven-date').textContent = 'Henüz Yok';
-        document.getElementById('an-breakeven-note').textContent = 'Gelir henüz gideri aşmıyor';
-      } else {
-        const beRow = state.installments[firstBreakevenIdx];
-        document.getElementById('an-breakeven-date').textContent = `${beRow.month} ${beRow.year}`;
-        document.getElementById('an-breakeven-note').textContent = `Aylık bütçe ilk kez +${fmtSmart(projectionRows[firstBreakevenIdx].net)} verir`;
-      }
+      if (firstBreakevenIdx === -1) { document.getElementById('an-breakeven-date').textContent = 'Henüz Yok'; document.getElementById('an-breakeven-note').textContent = 'Gelir henüz gideri aşmıyor'; }
+      else { const br = state.installments[firstBreakevenIdx]; document.getElementById('an-breakeven-date').textContent = `${br.month} ${br.year}`; document.getElementById('an-breakeven-note').textContent = `Aylık bütçe ilk kez +${fmtSmart(projectionRows[firstBreakevenIdx].net)} verir`; }
 
-      // Render projection table
-      const tbody = document.getElementById('projection-tbody');
-      tbody.innerHTML = projectionRows.map((r, idx) => {
-        const isDeficit = r.net < 0;
-        const isBreakeven = idx === firstBreakevenIdx;
-        return `
-          <tr class="${isBreakeven ? 'bg-emerald-50/70 dark:bg-emerald-950/30 ring-1 ring-inset ring-emerald-400/50' : 'hover:bg-slate-50/70 dark:hover:bg-slate-800/40'} transition">
-            <td class="py-2.5 px-4 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
-              <span class="text-slate-400 font-normal mr-1">${r.year}</span>${r.month}
-              ${isBreakeven ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">Başabaş</span>' : ''}
-            </td>
-            <td class="py-2.5 px-4 text-right tabular-nums text-slate-700 dark:text-slate-200">${fmtSmart(r.inc)}</td>
-            <td class="py-2.5 px-4 text-right tabular-nums text-rose-600 dark:text-rose-400">${fmtSmart(r.exp)}</td>
-            <td class="py-2.5 px-4 text-right tabular-nums font-bold ${isDeficit ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${r.net > 0 ? '+' : ''}${fmtSmart(r.net)}</td>
-            <td class="py-2.5 px-4 text-right tabular-nums font-bold ${r.cumulative < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-indigo-600 dark:text-indigo-400'}">${r.cumulative > 0 ? '+' : ''}${fmtSmart(r.cumulative)}</td>
-            <td class="py-2.5 px-4 text-center">
-              ${isDeficit
-                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">Açık</span>'
-                : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Artı</span>'}
-            </td>
-          </tr>
-        `;
+      document.getElementById('projection-tbody').innerHTML = projectionRows.map((r, idx) => {
+        const isDeficit = r.net < 0, isBreakeven = idx === firstBreakevenIdx;
+        return `<tr class="${isBreakeven ? 'bg-emerald-50/70 dark:bg-emerald-950/30 ring-1 ring-inset ring-emerald-400/50' : 'hover:bg-slate-50/70 dark:hover:bg-slate-800/40'} transition">
+          <td class="py-2.5 px-4 font-semibold text-slate-900 dark:text-white whitespace-nowrap"><span class="text-slate-400 font-normal mr-1">${r.year}</span>${r.month}${isBreakeven ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">Başabaş</span>' : ''}</td>
+          <td class="py-2.5 px-4 text-right tabular-nums text-slate-700 dark:text-slate-200">${fmtSmart(r.inc)}</td>
+          <td class="py-2.5 px-4 text-right tabular-nums text-rose-600 dark:text-rose-400">${fmtSmart(r.exp)}</td>
+          <td class="py-2.5 px-4 text-right tabular-nums font-bold ${isDeficit ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${r.net > 0 ? '+' : ''}${fmtSmart(r.net)}</td>
+          <td class="py-2.5 px-4 text-right tabular-nums font-bold ${r.cumulative < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-indigo-600 dark:text-indigo-400'}">${r.cumulative > 0 ? '+' : ''}${fmtSmart(r.cumulative)}</td>
+          <td class="py-2.5 px-4 text-center">${isDeficit ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">Açık</span>' : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Artı</span>'}</td>
+        </tr>`;
       }).join('');
 
-      // Projection Chart
       const ctx = document.getElementById('chart-projection');
       if (ctx) {
         if (charts.projection) charts.projection.destroy();
-        const isDark = document.documentElement.classList.contains('dark');
-        const textColor = isDark ? '#cbd5e1' : '#475569';
-        const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.25)';
-
+        const isDark = document.documentElement.classList.contains('dark'), textColor = isDark ? '#cbd5e1' : '#475569', gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.25)';
         charts.projection = new Chart(ctx, {
           type: 'bar',
           data: {
             labels: projectionRows.map(r => `${r.month.slice(0, 3)} ${String(r.year).slice(2)}`),
             datasets: [
-              {
-                label: 'Aylık Net (Artış / Açık)',
-                data: projectionRows.map(r => r.net),
-                backgroundColor: projectionRows.map(r => r.net >= 0 ? 'rgba(16, 185, 129, 0.78)' : 'rgba(244, 63, 94, 0.78)'),
-                borderRadius: 6,
-                order: 2
-              },
-              {
-                label: 'Kümülatif Nakit Durumu',
-                data: projectionRows.map(r => r.cumulative),
-                type: 'line',
-                borderColor: '#6366f1',
-                backgroundColor: 'rgba(99, 102, 241, 0.12)',
-                borderWidth: 2.5,
-                pointRadius: 3.5,
-                tension: 0.3,
-                fill: true,
-                order: 1
-              }
+              { label: 'Aylık Net (Artış / Açık)', data: projectionRows.map(r => r.net), backgroundColor: projectionRows.map(r => r.net >= 0 ? 'rgba(16, 185, 129, 0.78)' : 'rgba(244, 63, 94, 0.78)'), borderRadius: 6, order: 2 },
+              { label: 'Kümülatif Nakit Durumu', data: projectionRows.map(r => r.cumulative), type: 'line', borderColor: '#6366f1', backgroundColor: 'rgba(99, 102, 241, 0.12)', borderWidth: 2.5, pointRadius: 3.5, tension: 0.3, fill: true, order: 1 }
             ]
           },
           options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: { labels: { color: textColor, font: { family: 'Inter', size: 12 } } },
-              tooltip: {
-                callbacks: {
-                  label: (c) => `${c.dataset.label}: ${c.raw > 0 ? '+' : ''}${fmtSmart(c.raw)}`
-                }
-              }
-            },
-            scales: {
-              x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } },
-              y: {
-                ticks: { color: textColor, callback: (v) => (Math.abs(v) >= 1000 ? (v / 1000) + 'k' : v) },
-                grid: { color: gridColor }
-              }
-            }
+            responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: textColor, font: { family: 'Inter', size: 12 } } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.raw > 0 ? '+' : ''}${fmtSmart(c.raw)}` } } },
+            scales: { x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } }, y: { ticks: { color: textColor, callback: v => Math.abs(v) >= 1000 ? (v / 1000) + 'k' : v }, grid: { color: gridColor } } }
           }
         });
       }
-
       runSimulator();
     }
 
     function runSimulator() {
-      const lumpSum = Math.max(0, Number(document.getElementById('sim-amount').value) || 0);
-      const strategyInput = document.querySelector('input[name="sim-strategy"]:checked');
-      const strategy = strategyInput ? strategyInput.value : 'highest-monthly';
-
-      const badgeMap = {
-        'highest-monthly': 'En Yüksek Aylık Taksit',
-        'smallest': 'En Küçük Borç (Kartopu)',
-        'non-bank': 'İnşaat & Aile Öncelikli'
-      };
+      const lumpSum = Math.max(0, Number(document.getElementById('sim-amount')?.value) || 0);
+      const strategy = document.querySelector('input[name="sim-strategy"]:checked')?.value || 'highest-monthly';
+      const badgeMap = { 'highest-monthly': 'En Yüksek Aylık Taksit', 'smallest': 'En Küçük Borç (Kartopu)', 'non-bank': 'İnşaat & Aile Öncelikli' };
       document.getElementById('sim-strategy-badge').textContent = badgeMap[strategy] || '';
 
-      // Gather candidate items
       const candidates = [];
-      state.construction.forEach(item => {
-        const rem = Math.max(0, getRowTotal(item) - (Number(item.paid) || 0));
-        if (rem > 0) {
-          candidates.push({ type: 'construction', typeLabel: 'İnşaat', label: item.name, remaining: rem, monthlyRelief: 0 });
-        }
-      });
-      state.family.forEach(item => {
-        const rem = Math.max(0, (Number(item.qty) || 0) * (Number(item.unit) || 0) - (Number(item.paid) || 0));
-        if (rem > 0) {
-          candidates.push({ type: 'family', typeLabel: 'Aile Borcu', label: item.name, remaining: rem, monthlyRelief: 0 });
-        }
-      });
-      // Aggregate bank installments by bank column (total remaining + max monthly payment as relief indicator)
-      BANK_COLUMNS.forEach(col => {
+      state.construction.forEach(item => { const rem = Math.max(0, getRowTotal(item) - (Number(item.paid) || 0)); if (rem > 0) candidates.push({ type: 'construction', typeLabel: 'İnşaat', label: item.name, remaining: rem, monthlyRelief: 0 }); });
+      state.family.forEach(item => { const rem = Math.max(0, (Number(item.qty) || 0) * (Number(item.unit) || 0) - (Number(item.paid) || 0)); if (rem > 0) candidates.push({ type: 'family', typeLabel: 'Aile Borcu', label: item.name, remaining: rem, monthlyRelief: 0 }); });
+      state.bankColumns.forEach(col => {
         const totalBankRem = state.installments.reduce((s, r) => s + (Number(r[col.key]) || 0), 0);
         const firstActiveMonth = state.installments.find(r => (Number(r[col.key]) || 0) > 0);
         const monthlyAmt = firstActiveMonth ? (Number(firstActiveMonth[col.key]) || 0) : 0;
-        if (totalBankRem > 0) {
-          candidates.push({ type: 'installments', typeLabel: 'Banka/Taksit', label: col.label, remaining: totalBankRem, monthlyRelief: monthlyAmt });
-        }
+        if (totalBankRem > 0) candidates.push({ type: 'installments', typeLabel: 'Banka/Taksit', label: col.label, remaining: totalBankRem, monthlyRelief: monthlyAmt });
       });
 
       let sorted = [...candidates];
-      if (strategy === 'highest-monthly') {
-        sorted.sort((a, b) => (b.monthlyRelief - a.monthlyRelief) || (a.remaining - b.remaining));
-      } else if (strategy === 'smallest') {
-        sorted.sort((a, b) => a.remaining - b.remaining);
-      } else if (strategy === 'non-bank') {
-        sorted.sort((a, b) => {
-          const aPri = a.type === 'installments' ? 1 : 0;
-          const bPri = b.type === 'installments' ? 1 : 0;
-          if (aPri !== bPri) return aPri - bPri;
-          return a.remaining - b.remaining;
-        });
-      }
+      if (strategy === 'highest-monthly') sorted.sort((a, b) => (b.monthlyRelief - a.monthlyRelief) || (a.remaining - b.remaining));
+      else if (strategy === 'smallest') sorted.sort((a, b) => a.remaining - b.remaining);
+      else if (strategy === 'non-bank') sorted.sort((a, b) => { const aPri = a.type === 'installments' ? 1 : 0, bPri = b.type === 'installments' ? 1 : 0; return aPri !== bPri ? aPri - bPri : a.remaining - b.remaining; });
 
-      let budget = lumpSum;
-      let totalMonthlyRelief = 0;
-      let closedCount = 0;
+      let budget = lumpSum, totalMonthlyRelief = 0, closedCount = 0;
       const recs = [];
-
       for (const item of sorted) {
         if (budget <= 0) break;
-        const pay = Math.min(budget, item.remaining);
-        const isClosed = pay >= item.remaining - 0.01;
-        if (isClosed) {
-          closedCount++;
-          totalMonthlyRelief += item.monthlyRelief;
-        } else if (item.type === 'installments' && item.remaining > 0) {
-          totalMonthlyRelief += item.monthlyRelief * (pay / item.remaining);
-        }
+        const pay = Math.min(budget, item.remaining), isClosed = pay >= item.remaining - 0.01;
+        if (isClosed) { closedCount++; totalMonthlyRelief += item.monthlyRelief; }
+        else if (item.type === 'installments' && item.remaining > 0) totalMonthlyRelief += item.monthlyRelief * (pay / item.remaining);
         recs.push({ ...item, pay, isClosed });
         budget -= pay;
       }
 
-      // Estimate months saved to reach positive cumulative balance
-      const baseNetAvg = state.installments.length > 0
-        ? state.installments.reduce((s, r) => s + (getMonthIncome(r) - getMonthExpense(r)), 0) / state.installments.length
-        : 0;
+      const baseNetAvg = state.installments.length > 0 ? state.installments.reduce((s, r) => s + (getMonthIncome(r) - getMonthExpense(r)), 0) / state.installments.length : 0;
       const baseDeficitMonths = state.installments.filter(r => getMonthIncome(r) < getMonthExpense(r)).length;
-      const simSavedMonths = lumpSum > 0 && baseDeficitMonths > 0
-        ? Math.min(baseDeficitMonths, Math.max(0, Math.round(lumpSum / Math.max(25000, Math.abs(baseNetAvg) || 25000))))
-        : 0;
+      const simSavedMonths = lumpSum > 0 && baseDeficitMonths > 0 ? Math.min(baseDeficitMonths, Math.max(0, Math.round(lumpSum / Math.max(25000, Math.abs(baseNetAvg) || 25000)))) : 0;
 
       document.getElementById('sim-monthly-relief').textContent = fmtSmart(totalMonthlyRelief);
       document.getElementById('sim-closed-count').textContent = `${closedCount} Adet`;
       document.getElementById('sim-months-saved').textContent = `${simSavedMonths} Ay`;
 
       const recEl = document.getElementById('sim-recommendations');
-      if (recs.length === 0) {
-        recEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Simülasyon için tutar girin veya açık borç bulunmuyor.</div>`;
-        return;
-      }
-
-      recEl.innerHTML = recs.map(r => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border ${r.isClosed ? 'bg-emerald-50/70 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900/50' : 'bg-slate-50 border-slate-200 dark:bg-slate-800/50 dark:border-slate-700'}">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">${r.typeLabel}</span>
-              <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">${r.label}</span>
-            </div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              ${r.isClosed ? 'Tamamen kapanır' : `Kısmi düşüm (Kalan: ${fmtSmart(r.remaining - r.pay)})`}
-              ${r.monthlyRelief > 0 ? ` • Aylık ~${fmtSmart(r.isClosed ? r.monthlyRelief : r.monthlyRelief * (r.pay / r.remaining))} rahatlama` : ''}
-            </div>
-          </div>
-          <div class="text-right shrink-0">
-            <div class="text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">${fmtSmart(r.pay)}</div>
-            <div class="text-[10px] font-semibold ${r.isClosed ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">${r.isClosed ? 'Kapandı' : 'Azaltıldı'}</div>
-          </div>
-        </div>
-      `).join('');
+      if (recs.length === 0) { recEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Simülasyon için tutar girin veya açık borç bulunmuyor.</div>`; return; }
+      recEl.innerHTML = recs.map(r => `<div class="flex items-center justify-between gap-3 p-3 rounded-xl border ${r.isClosed ? 'bg-emerald-50/70 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900/50' : 'bg-slate-50 border-slate-200 dark:bg-slate-800/50 dark:border-slate-700'}">
+        <div class="min-w-0"><div class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">${r.typeLabel}</span><span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">${r.label}</span></div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${r.isClosed ? 'Tamamen kapanır' : `Kısmi düşüm (Kalan: ${fmtSmart(r.remaining - r.pay)})`}${r.monthlyRelief > 0 ? ` • Aylık ~${fmtSmart(r.isClosed ? r.monthlyRelief : r.monthlyRelief * (r.pay / r.remaining))} rahatlama` : ''}</div></div>
+        <div class="text-right shrink-0"><div class="text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">${fmtSmart(r.pay)}</div><div class="text-[10px] font-semibold ${r.isClosed ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">${r.isClosed ? 'Kapandı' : 'Azaltıldı'}</div></div>
+      </div>`).join('');
     }
 
-    // ==================== INIT ====================
     function renderAll() {
       renderDashboard();
       renderConstructionTable();
       renderFamilyTable();
       renderInstallmentsTable();
       renderPaymentScreen();
-      if (document.getElementById('tab-analysis') && !document.getElementById('tab-analysis').classList.contains('hidden')) {
-        renderAnalysisTab();
-      }
+      if (document.getElementById('tab-analysis') && !document.getElementById('tab-analysis').classList.contains('hidden')) renderAnalysisTab();
       lucide.createIcons();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      initTheme();
-      loadState();
-      renderAll();
-    });
+    window.addEventListener('DOMContentLoaded', () => { initTheme(); loadState(); renderAll(); });
   </script>
 </body>
 </html>
+```[cite: 1]
