@@ -112,7 +112,7 @@
     </div>
   </div>
 
-  <!-- Add Family Debt Modal (YENİ) -->
+  <!-- Add Family Debt Modal -->
   <div id="add-family-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
       <div class="flex items-center justify-between mb-4">
@@ -148,7 +148,7 @@
     </div>
   </div>
 
-  <!-- Add Bank / Credit Column Modal (YENİ) -->
+  <!-- Add Bank / Credit Column Modal -->
   <div id="add-bank-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
       <div class="flex items-center justify-between mb-4">
@@ -166,6 +166,56 @@
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeAddBankModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">İptal</button>
           <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">Sütunu Ekle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Credit Card Limit Modal -->
+  <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="card-modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Yeni Kredi Kartı Ekle</h3>
+        <button onclick="closeCardModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="card-modal-form" class="space-y-4">
+        <input type="hidden" id="cm-id" />
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Kart / Banka Adı</label>
+          <input type="text" id="cm-name" required placeholder="Örn: Ziraat Bankkart" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Toplam Limit (TL)</label>
+            <input type="number" step="any" min="1" id="cm-limit" required placeholder="100000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Asgari Oran</label>
+            <select id="cm-minrate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="0.20">%20 (Standart)</option>
+              <option value="0.40">%40 (50.000 TL+ Limit)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Hesap Kesim Günü</label>
+            <input type="number" min="1" max="31" id="cm-cutoff" required value="15" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Son Ödeme Günü</label>
+            <input type="number" min="1" max="31" id="cm-due" required value="25" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Manuel Ekstre Borcu (Opsiyonel)</label>
+          <input type="number" step="any" min="0" id="cm-override" placeholder="Boş bırakırsanız taksit tablosundan otomatik alınır" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeCardModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">İptal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition">Kaydet</button>
         </div>
       </form>
     </div>
@@ -255,11 +305,15 @@
         </button>
         <button onclick="switchTab('construction')" id="tab-btn-construction" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
           <i data-lucide="hammer" class="w-4 h-4"></i>
-          İnşaat Maliyeti & Aile Borçları
+          İnşaat & Aile Borçları
         </button>
         <button onclick="switchTab('installments')" id="tab-btn-installments" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
           <i data-lucide="calendar-days" class="w-4 h-4"></i>
           Kredi & Taksit Takibi
+        </button>
+        <button onclick="switchTab('cards')" id="tab-btn-cards" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40">
+          <i data-lucide="credit-card" class="w-4 h-4"></i>
+          Kart Limitleri
         </button>
         <button onclick="switchTab('analysis')" id="tab-btn-analysis" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
@@ -579,6 +633,63 @@
       </div>
     </section>
 
+    <!-- ==================== TAB: KART LİMİTLERİ & EKSTRE DOLULUK (YENİ) ==================== -->
+    <section id="tab-cards" class="tab-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
+              <i data-lucide="credit-card" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Kredi Kartı Limit & Ekstre Doluluk Takibi</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Kalan borçlar taksit tablonuzdan otomatik hesaplanır; dilerseniz her kart için manuel ekstre tutarı girebilirsiniz.</p>
+            </div>
+          </div>
+          <button onclick="openCardModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition shrink-0">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Yeni Kart Ekle
+          </button>
+        </div>
+
+        <!-- Summary KPI Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Toplam Kart Limiti</div>
+            <div id="cc-kpi-limit" class="text-xl font-extrabold text-slate-900 dark:text-white mt-1.5 tabular-nums">0 TL</div>
+          </div>
+          <div class="p-4 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/50">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">Toplam Kullanılan (Borç)</div>
+            <div id="cc-kpi-used" class="text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-1.5 tabular-nums">0 TL</div>
+            <div class="text-[11px] text-rose-600/80 dark:text-rose-300/80 mt-0.5">Asgari Toplam: <strong id="cc-kpi-min">0 TL</strong></div>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Kullanılabilir Limit</div>
+            <div id="cc-kpi-avail" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1.5 tabular-nums">0 TL</div>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/50">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Ortalama Doluluk Oranı</div>
+            <div id="cc-kpi-ratio" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-1.5 tabular-nums">%0</div>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full mt-2 overflow-hidden">
+              <div id="cc-kpi-bar" class="h-full bg-amber-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+      <!-- Limit Comparison Chart -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="mb-4">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Kart Limit vs Kullanılan Borç Karşılaştırması</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Her karttaki dolu ve boş limit tutarlarının görsel dağılımı</p>
+        </div>
+        <div class="relative h-72 w-full"><canvas id="chart-cards-limit"></canvas></div>
+      </div>
+    </section>
+
     <!-- ==================== TAB 4: ANALİZ & SİMÜLATÖR ==================== -->
     <section id="tab-analysis" class="tab-panel hidden space-y-6">
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
@@ -793,6 +904,15 @@
       { key: 'isBank', label: 'İş Bankası' }
     ];
 
+    const DEFAULT_CARDS = [
+      { id: 1, name: 'Halk Bankası KK', bankKey: 'halkKK', limit: 250000, minRate: 0.40, cutoffDay: 15, dueDay: 25, usedOverride: null },
+      { id: 2, name: 'Yapı Kredi KK', bankKey: 'yapiKK', limit: 150000, minRate: 0.40, cutoffDay: 10, dueDay: 20, usedOverride: null },
+      { id: 3, name: 'QNB', bankKey: 'qnb', limit: 150000, minRate: 0.40, cutoffDay: 18, dueDay: 28, usedOverride: null },
+      { id: 4, name: 'Halk Bank KK Melek', bankKey: 'halkKKMelek', limit: 120000, minRate: 0.40, cutoffDay: 12, dueDay: 22, usedOverride: null },
+      { id: 5, name: 'Hadi', bankKey: 'hadi', limit: 50000, minRate: 0.20, cutoffDay: 5, dueDay: 15, usedOverride: null },
+      { id: 6, name: 'İş Bankası', bankKey: 'isBank', limit: 100000, minRate: 0.40, cutoffDay: 20, dueDay: 30, usedOverride: null }
+    ];
+
     const DEFAULT_INSTALLMENTS = [
       { year: 2026, month: 'Aralık', mehmet: 12969.48, halkKK: 23234.07, halk: 0, vakif: 12632.26, yapiKK: 26831.18, yapi: 23787.51, qnb: 32128.03, halkMelek: 0, halkKKMelek: 0, yas46: 3000, hadi: 3100, isBank: 5914.84, mySalary: 0, spouseSalary: 0 },
       { year: 2027, month: 'Ocak', mehmet: 11436.57, halkKK: 22580, halk: 52929.74, vakif: 12632, yapiKK: 1997, yapi: 3744, qnb: 35857, halkMelek: 18600, halkKKMelek: 8200, yas46: 3000, hadi: 0, isBank: 0, mySalary: 86863.05, spouseSalary: 46000 },
@@ -813,7 +933,7 @@
       { year: 2028, month: 'Nisan', mehmet: 0, halkKK: 0, halk: 0, vakif: 0, yapiKK: 1997, yapi: 0, qnb: 0, halkMelek: 0, halkKKMelek: 0, yas46: 0, hadi: 0, isBank: 0, mySalary: 103680, spouseSalary: 46000 }
     ];
 
-    let state = { construction: [], family: [], bankColumns: [], installments: [], paymentHistory: [] };
+    let state = { construction: [], family: [], bankColumns: [], cards: [], installments: [], paymentHistory: [] };
     let constructionFilter = 'all';
     let yearFilter = 'all';
     let paymentCategory = 'construction';
@@ -830,6 +950,7 @@
       construction: JSON.parse(JSON.stringify(DEFAULT_CONSTRUCTION)),
       family: JSON.parse(JSON.stringify(DEFAULT_FAMILY)),
       bankColumns: JSON.parse(JSON.stringify(DEFAULT_BANK_COLUMNS)),
+      cards: JSON.parse(JSON.stringify(DEFAULT_CARDS)),
       installments: JSON.parse(JSON.stringify(DEFAULT_INSTALLMENTS)),
       paymentHistory: []
     });
@@ -842,6 +963,7 @@
           if (parsed && Array.isArray(parsed.construction) && Array.isArray(parsed.family) && Array.isArray(parsed.installments)) {
             if (!Array.isArray(parsed.paymentHistory)) parsed.paymentHistory = [];
             if (!Array.isArray(parsed.bankColumns)) parsed.bankColumns = JSON.parse(JSON.stringify(DEFAULT_BANK_COLUMNS));
+            if (!Array.isArray(parsed.cards)) parsed.cards = JSON.parse(JSON.stringify(DEFAULT_CARDS));
             state = parsed;
             return;
           }
@@ -894,6 +1016,7 @@
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('borc_theme', isDark ? 'dark' : 'light');
       renderCharts();
+      renderCardsTab();
     }
     function initTheme() {
       const saved = localStorage.getItem('borc_theme');
@@ -905,17 +1028,18 @@
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${tabId}`)?.classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('bg-brand-600', 'bg-emerald-600', 'bg-indigo-600', 'text-white', 'shadow-sm');
+        btn.classList.remove('bg-brand-600', 'bg-emerald-600', 'bg-amber-600', 'bg-indigo-600', 'text-white', 'shadow-sm');
         btn.classList.add('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
       });
       const activeBtn = document.getElementById(`tab-btn-${tabId}`);
       if (activeBtn) {
         activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
-        const activeColor = tabId === 'payment' ? 'bg-emerald-600' : (tabId === 'analysis' ? 'bg-indigo-600' : 'bg-brand-600');
-        activeBtn.classList.add(activeColor, 'text-white', 'shadow-sm');
+        const colorMap = { payment: 'bg-emerald-600', cards: 'bg-amber-600', analysis: 'bg-indigo-600' };
+        activeBtn.classList.add(colorMap[tabId] || 'bg-brand-600', 'text-white', 'shadow-sm');
       }
       if (tabId === 'dashboard') renderCharts();
       else if (tabId === 'payment') renderPaymentScreen();
+      else if (tabId === 'cards') renderCardsTab();
       else if (tabId === 'analysis') renderAnalysisTab();
       lucide.createIcons();
     }
@@ -1004,6 +1128,189 @@
       }
     }
 
+    // ==================== CREDIT CARDS TAB ====================
+    function getCardUsedAmount(card) {
+      if (card.usedOverride !== null && card.usedOverride !== undefined && card.usedOverride !== '') {
+        return Math.max(0, Number(card.usedOverride) || 0);
+      }
+      if (!card.bankKey) return 0;
+      return state.installments.reduce((sum, row) => sum + (Number(row[card.bankKey]) || 0), 0);
+    }
+
+    function renderCardsTab() {
+      const grid = document.getElementById('cards-grid');
+      if (!grid) return;
+
+      let totalLimit = 0, totalUsed = 0, totalMin = 0;
+      const chartLabels = [], chartUsed = [], chartAvail = [];
+
+      grid.innerHTML = state.cards.map(card => {
+        const limit = Math.max(1, Number(card.limit) || 1);
+        const used = getCardUsedAmount(card);
+        const avail = Math.max(0, limit - used);
+        const ratio = Math.min(100, (used / limit) * 100);
+        const minPay = used * (Number(card.minRate) || 0.20);
+
+        totalLimit += limit;
+        totalUsed += used;
+        totalMin += minPay;
+        chartLabels.push(card.name);
+        chartUsed.push(used);
+        chartAvail.push(avail);
+
+        const barColor = ratio >= 75 ? 'bg-rose-500' : (ratio >= 40 ? 'bg-amber-500' : 'bg-emerald-500');
+        const badgeClass = ratio >= 75
+          ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+          : (ratio >= 40 ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300');
+        const badgeText = ratio >= 75 ? 'Yüksek Doluluk' : (ratio >= 40 ? 'Orta Doluluk' : 'Rahat');
+        const isManual = card.usedOverride !== null && card.usedOverride !== undefined && card.usedOverride !== '';
+
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col gap-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">${card.name}</h3>
+                <div class="flex items-center gap-2 mt-1 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeClass}">${badgeText} (%${ratio.toFixed(0)})</span>
+                  <span class="text-[10px] text-slate-400">${isManual ? 'Manuel Ekstre' : 'Taksit Tablosundan'}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openCardModal(${card.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition" title="Düzenle">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="deleteCard(${card.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Sil">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-500 dark:text-slate-400">Kullanılan: <strong class="text-rose-600 dark:text-rose-400 tabular-nums">${fmtSmart(used)}</strong></span>
+                <span class="text-slate-500 dark:text-slate-400">Limit: <strong class="text-slate-800 dark:text-slate-200 tabular-nums">${fmtSmart(limit)}</strong></span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} transition-all duration-500 rounded-full" style="width: ${ratio.toFixed(1)}%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                <span>Kullanılabilir: <strong class="text-emerald-600 dark:text-emerald-400 tabular-nums">${fmtSmart(avail)}</strong></span>
+                <span>Asgari (${Math.round((Number(card.minRate) || 0.2) * 100)}%): <strong class="tabular-nums">${fmtSmart(minPay)}</strong></span>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>Kesim: Her ayın <strong class="text-slate-700 dark:text-slate-300">${card.cutoffDay}.</strong> günü</span>
+              <span>Son Ödeme: <strong class="text-amber-600 dark:text-amber-400">${card.dueDay}.</strong> günü</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const totalAvail = Math.max(0, totalLimit - totalUsed);
+      const totalRatio = totalLimit > 0 ? Math.min(100, (totalUsed / totalLimit) * 100) : 0;
+
+      document.getElementById('cc-kpi-limit').textContent = fmtSmart(totalLimit);
+      document.getElementById('cc-kpi-used').textContent = fmtSmart(totalUsed);
+      document.getElementById('cc-kpi-min').textContent = fmtSmart(totalMin);
+      document.getElementById('cc-kpi-avail').textContent = fmtSmart(totalAvail);
+      document.getElementById('cc-kpi-ratio').textContent = `%${totalRatio.toFixed(1)}`;
+      const barEl = document.getElementById('cc-kpi-bar');
+      barEl.style.width = `${totalRatio.toFixed(1)}%`;
+      barEl.className = `h-full transition-all duration-500 ${totalRatio >= 75 ? 'bg-rose-500' : (totalRatio >= 40 ? 'bg-amber-500' : 'bg-emerald-500')}`;
+
+      const ctx = document.getElementById('chart-cards-limit');
+      if (ctx) {
+        if (charts.cardsLimit) charts.cardsLimit.destroy();
+        const isDark = document.documentElement.classList.contains('dark');
+        const textColor = isDark ? '#cbd5e1' : '#475569';
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.25)';
+
+        charts.cardsLimit = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: chartLabels,
+            datasets: [
+              { label: 'Kullanılan Borç', data: chartUsed, backgroundColor: 'rgba(244, 63, 94, 0.8)', borderRadius: 4 },
+              { label: 'Kullanılabilir Limit', data: chartAvail, backgroundColor: 'rgba(16, 185, 129, 0.65)', borderRadius: 4 }
+            ]
+          },
+          options: {
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: textColor } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmtSmart(c.raw)}` } } },
+            scales: {
+              x: { stacked: true, ticks: { color: textColor, callback: v => v >= 1000 ? (v / 1000) + 'k' : v }, grid: { color: gridColor } },
+              y: { stacked: true, ticks: { color: textColor }, grid: { display: false } }
+            }
+          }
+        });
+      }
+      lucide.createIcons();
+    }
+
+    function openCardModal(editId = null) {
+      const m = document.getElementById('card-modal');
+      const title = document.getElementById('card-modal-title');
+      document.getElementById('card-modal-form').reset();
+      document.getElementById('cm-id').value = '';
+
+      if (editId !== null) {
+        const card = state.cards.find(c => c.id === editId);
+        if (!card) return;
+        title.textContent = 'Kredi Kartını Düzenle';
+        document.getElementById('cm-id').value = card.id;
+        document.getElementById('cm-name').value = card.name;
+        document.getElementById('cm-limit').value = card.limit;
+        document.getElementById('cm-minrate').value = String(card.minRate || 0.20);
+        document.getElementById('cm-cutoff').value = card.cutoffDay || 15;
+        document.getElementById('cm-due').value = card.dueDay || 25;
+        document.getElementById('cm-override').value = card.usedOverride !== null && card.usedOverride !== undefined ? card.usedOverride : '';
+      } else {
+        title.textContent = 'Yeni Kredi Kartı Ekle';
+      }
+      m.classList.remove('hidden'); m.classList.add('flex');
+      document.getElementById('cm-name').focus();
+    }
+
+    function closeCardModal() {
+      const m = document.getElementById('card-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    document.getElementById('card-modal-form')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const idStr = document.getElementById('cm-id').value;
+      const name = document.getElementById('cm-name').value.trim();
+      const limit = Math.max(1, Number(document.getElementById('cm-limit').value) || 0);
+      const minRate = Number(document.getElementById('cm-minrate').value) || 0.20;
+      const cutoffDay = Math.min(31, Math.max(1, Number(document.getElementById('cm-cutoff').value) || 15));
+      const dueDay = Math.min(31, Math.max(1, Number(document.getElementById('cm-due').value) || 25));
+      const overrideVal = document.getElementById('cm-override').value.trim();
+      const usedOverride = overrideVal === '' ? null : Math.max(0, Number(overrideVal) || 0);
+      if (!name) return;
+
+      if (idStr) {
+        const card = state.cards.find(c => c.id === Number(idStr));
+        if (card) { card.name = name; card.limit = limit; card.minRate = minRate; card.cutoffDay = cutoffDay; card.dueDay = dueDay; card.usedOverride = usedOverride; }
+        showToast(`${name} kartı güncellendi.`);
+      } else {
+        const maxId = state.cards.reduce((m, x) => Math.max(m, x.id), 0);
+        state.cards.push({ id: maxId + 1, name, bankKey: null, limit, minRate, cutoffDay, dueDay, usedOverride });
+        showToast(`${name} kartı eklendi.`);
+      }
+      saveState(); closeCardModal(); renderCardsTab();
+    });
+
+    function deleteCard(id) {
+      const card = state.cards.find(c => c.id === id);
+      if (!card) return;
+      openConfirm('Kartı Sil', `"${card.name}" kartını limit takibinden silmek istediğinize emin misiniz?`, () => {
+        state.cards = state.cards.filter(c => c.id !== id);
+        saveState(); renderCardsTab(); showToast('Kart silindi.', 'info');
+      });
+    }
+
+    // ==================== CONSTRUCTION & FAMILY ====================
     function setConstructionFilter(f) {
       constructionFilter = f;
       document.querySelectorAll('.cf-btn').forEach(b => { b.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm'); b.classList.add('text-slate-600', 'dark:text-slate-400'); });
@@ -1083,7 +1390,6 @@
       saveState(); closeAddExpenseModal(); renderAll(); showToast('Yeni inşaat gideri eklendi.');
     });
 
-    // ==================== FAMILY DEBTS (EKLE / SİL EKLENDİ) ====================
     function renderFamilyTable() {
       const tbody = document.getElementById('family-tbody');
       if (!tbody) return;
@@ -1140,7 +1446,7 @@
       saveState(); closeAddFamilyModal(); renderAll(); showToast('Yeni aile borcu eklendi.');
     });
 
-    // ==================== INSTALLMENTS (DİNAMİK SÜTUN EKLE / SİL EKLENDİ) ====================
+    // ==================== INSTALLMENTS ====================
     function setYearFilter(y) {
       yearFilter = y;
       document.querySelectorAll('.yf-btn').forEach(b => { b.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm'); b.classList.add('text-slate-600', 'dark:text-slate-400'); });
@@ -1501,6 +1807,7 @@
       renderFamilyTable();
       renderInstallmentsTable();
       renderPaymentScreen();
+      renderCardsTab();
       if (document.getElementById('tab-analysis') && !document.getElementById('tab-analysis').classList.contains('hidden')) renderAnalysisTab();
       lucide.createIcons();
     }
@@ -1509,4 +1816,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
